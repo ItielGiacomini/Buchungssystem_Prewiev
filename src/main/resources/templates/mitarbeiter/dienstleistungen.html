@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meine Dienstleistungen – Buchungssystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="margin: 0;">Meine Dienstleistungen</h2>
+        <a th:href="@{/mitarbeiter/dashboard}" class="btn-secondary-dark">← Zurück</a>
+    </div>
+
+    <div class="card">
+        <p th:if="${dienstleistungen.empty}" style="color: #999;">
+            Keine Dienstleistungen zugewiesen. Bitte einen Admin kontaktieren.
+        </p>
+        <table th:unless="${dienstleistungen.empty}" class="table">
+            <thead>
+                <tr>
+                    <th>Dienstleistung</th>
+                    <th>Beschreibung</th>
+                    <th>Dauer</th>
+                    <th>Preis</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="d : ${dienstleistungen}">
+                    <td th:text="${d.name}"></td>
+                    <td th:text="${d.beschreibung} ?: '–'"></td>
+                    <td th:text="${d.dauerMinuten} + ' Min.'"></td>
+                    <td th:text="${#numbers.formatDecimal(d.preis, 1, 2)} + ' €'"></td>
+                    <td>
+                        <span th:if="${d.aktiv}" style="color:#27ae60;font-weight:600;">Aktiv</span>
+                        <span th:unless="${d.aktiv}" style="color:#e74c3c;">Inaktiv</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p style="margin-top: 1rem; color: #999; font-size: 0.85rem;">
+            Dienstleistungen können nur vom Admin zugewiesen oder geändert werden.
+        </p>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+</body>
+</html>

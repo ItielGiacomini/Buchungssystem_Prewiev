@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mein Profil – Buchungssystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
+    <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="margin: 0;">Mein Profil</h2>
+        <a th:href="@{/mitarbeiter/dashboard}" class="btn-secondary-dark">← Zurück</a>
+    </div>
+
+    <div class="form-card">
+        <form th:action="@{/mitarbeiter/profil}" method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="vorname">Vorname</label>
+                    <input type="text" id="vorname" name="vorname" required
+                           th:value="${benutzer.vorname}" placeholder="Vorname">
+                </div>
+                <div class="form-group">
+                    <label for="nachname">Nachname</label>
+                    <input type="text" id="nachname" name="nachname" required
+                           th:value="${benutzer.nachname}" placeholder="Nachname">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>E-Mail (Login)</label>
+                <input type="email" th:value="${benutzer.email}" disabled style="opacity: 0.6;">
+                <small style="color: #999;">E-Mail kann nur vom Admin geändert werden.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="telefon">Telefon (optional)</label>
+                <input type="tel" id="telefon" name="telefon"
+                       th:value="${benutzer.telefon}" placeholder="+49 123 456789">
+            </div>
+
+            <button type="submit" class="btn-primary">Speichern</button>
+        </form>
+    </div>
+
+    <!-- Passwort ändern -->
+    <div class="form-card" style="margin-top: 1.5rem;">
+        <h3 style="margin-bottom: 1rem;">Passwort ändern</h3>
+        <form th:action="@{/profil/passwort}" method="post">
+            <div class="form-group">
+                <label for="altesPasswort">Aktuelles Passwort</label>
+                <input type="password" id="altesPasswort" name="altesPasswort" required>
+            </div>
+            <div class="form-group">
+                <label for="neuesPasswort">Neues Passwort (mind. 8 Zeichen)</label>
+                <input type="password" id="neuesPasswort" name="neuesPasswort" required minlength="8">
+            </div>
+            <button type="submit" class="btn-primary">Passwort ändern</button>
+        </form>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+</body>
+</html>

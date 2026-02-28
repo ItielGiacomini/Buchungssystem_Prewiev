@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mitarbeiter – Buchungssystem Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
+    <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
+
+    <div class="form-card">
+        <h2 th:text="${mitarbeiter.id != null} ? 'Mitarbeiter bearbeiten' : 'Neuen Mitarbeiter anlegen'"></h2>
+
+        <form th:action="${mitarbeiter.id != null} ? @{/admin/mitarbeiter/{id}/aktualisieren(id=${mitarbeiter.id})} : @{/admin/mitarbeiter/neu}"
+              method="post">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="vorname">Vorname</label>
+                    <input type="text" id="vorname" name="vorname" required
+                           th:value="${mitarbeiter.vorname}" placeholder="Vorname">
+                </div>
+                <div class="form-group">
+                    <label for="nachname">Nachname</label>
+                    <input type="text" id="nachname" name="nachname" required
+                           th:value="${mitarbeiter.nachname}" placeholder="Nachname">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">E-Mail</label>
+                <input type="email" id="email" name="email" required
+                       th:value="${mitarbeiter.email}" placeholder="email@beispiel.de">
+            </div>
+
+            <div class="form-group">
+                <label for="telefon">Telefon (optional)</label>
+                <input type="tel" id="telefon" name="telefon"
+                       th:value="${mitarbeiter.telefon}" placeholder="+49 123 456789">
+            </div>
+
+            <div class="form-group">
+                <label for="beschaeftigung">Beschäftigung</label>
+                <select id="beschaeftigung" name="beschaeftigung">
+                    <option value="">– bitte wählen –</option>
+                    <option value="VOLLZEIT"
+                            th:selected="${mitarbeiter.beschaeftigung != null and mitarbeiter.beschaeftigung.name() == 'VOLLZEIT'}">
+                        Vollzeit
+                    </option>
+                    <option value="TEILZEIT"
+                            th:selected="${mitarbeiter.beschaeftigung != null and mitarbeiter.beschaeftigung.name() == 'TEILZEIT'}">
+                        Teilzeit
+                    </option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn-primary">Speichern</button>
+                <a th:href="@{/admin}" class="btn-secondary-dark">Abbrechen</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!--
+    ╔══════════════════════════════════════════════════════════╗
+    ║  TEMPLATE – Impressum (§ 5 TMG)                         ║
+    ║  Suche nach "[ANPASSEN]" für alle anzupassenden Stellen  ║
+    ║  PFLICHT: Alle Platzhalter VOR Produktivbetrieb ersetzen ║
+    ╚══════════════════════════════════════════════════════════╝
+-->
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- [ANPASSEN] Seitentitel -->
+    <title>Impressum – Buchungssystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div class="card">
+        <h1>Impressum</h1>
+
+        <h3>Angaben gemäß § 5 TMG</h3>
+        <p>
+            <!--
+                [ANPASSEN] Pflichtangaben nach § 5 TMG:
+                - Bei Einzelperson:  Vor- und Nachname
+                - Bei Unternehmen:   Firmenname + Rechtsform (z.B. GmbH, UG)
+                - Bei GmbH/AG:       Zusätzlich Handelsregisternummer und Registergericht
+                - Bei Freiberuflern: Ggf. Berufsbezeichnung und Aufsichtsbehörde
+            -->
+            [VORNAME NACHNAME / FIRMENNAME]<br>
+            [STRAßE UND HAUSNUMMER]<br>
+            [PLZ ORT]<br>
+            Deutschland
+        </p>
+
+        <!-- [ANPASSEN] Falls Unternehmen: Handelsregister-Eintrag hinzufügen -->
+        <!--
+        <p>
+            Handelsregister: [AMTSGERICHT ORT], HRB [NUMMER]<br>
+            USt-IdNr.: DE[NUMMER]
+        </p>
+        -->
+
+        <h3>Kontakt</h3>
+        <p>
+            <!-- [ANPASSEN] Telefonnummer und E-Mail-Adresse -->
+            Telefon: [+49 (0) XXX XXXXXX]<br>
+            E-Mail: [info@ihre-domain.de]
+        </p>
+
+        <h3>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h3>
+        <p>
+            <!-- [ANPASSEN] Verantwortliche Person (i.d.R. Inhaber/Geschäftsführer) -->
+            [VORNAME NACHNAME]<br>
+            [STRAßE UND HAUSNUMMER]<br>
+            [PLZ ORT]
+        </p>
+
+        <h3>Haftungsausschluss</h3>
+        <p>
+            Die Inhalte unserer Seiten wurden mit größter Sorgfalt erstellt. Für die Richtigkeit,
+            Vollständigkeit und Aktualität der Inhalte können wir jedoch keine Gewähr übernehmen.
+            Als Diensteanbieter sind wir gemäß § 7 Abs. 1 TMG für eigene Inhalte auf diesen Seiten
+            nach den allgemeinen Gesetzen verantwortlich.
+        </p>
+
+        <h3>Urheberrecht</h3>
+        <p>
+            Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen
+            dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art
+            der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der schriftlichen
+            Zustimmung des jeweiligen Autors bzw. Erstellers.
+        </p>
+
+        <div style="margin-top:2rem;">
+            <a th:href="@{/datenschutz}">→ Zur Datenschutzerklärung</a> |
+            <a th:href="@{/agb}">→ Zu den AGB</a>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+</body>
+</html>

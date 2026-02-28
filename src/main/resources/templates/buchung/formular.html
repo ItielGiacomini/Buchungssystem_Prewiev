@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neuer Termin – Buchungssystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<script th:inline="javascript">
+    window.MD_MAP = /*[[${mitarbeiterDienstleistungenJson}]]*/ '{}';
+</script>
+
+<main class="container">
+    <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
+    <h2 class="buchung-titel">Neuen Termin buchen</h2>
+
+    <!-- 3-Spalten-Layout: immer vollständig sichtbar, keine Bewegung -->
+    <div class="buchung-layout">
+
+        <!-- Zeile 1: Dienstleistung (volle Breite) -->
+        <section class="buchung-section buchung-col buchung-col-dl" id="section-dienstleistung">
+            <h3>Dienstleistung</h3>
+            <div class="dl-grid">
+                <div class="dl-card"
+                     th:each="dl : ${dienstleistungen}"
+                     th:attr="data-id=${dl.id}, data-name=${dl.name}, data-dauer=${dl.dauerMinuten}, data-preis=${dl.preis}">
+                    <div class="dl-icon">🔧</div>
+                    <div class="dl-name" th:text="${dl.name}"></div>
+                    <div class="dl-info">
+                        <span th:text="${dl.dauerMinuten} + ' Min.'"></span> ·
+                        <span th:text="${#numbers.formatDecimal(dl.preis, 1, 'COMMA', 2, 'POINT')} + ' €'"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Zeile 2 links: Mitarbeiter -->
+        <section class="buchung-section buchung-col buchung-col-ma" id="section-mitarbeiter">
+            <h3>Mitarbeiter</h3>
+            <p class="buchung-hint">Mehrere auswählen erhöht die Verfügbarkeit.</p>
+            <div class="ma-grid">
+                <div class="ma-card"
+                     th:each="m : ${mitarbeiter}"
+                     th:attr="data-id=${m.id}, data-vorname=${m.vorname}, data-nachname=${m.nachname}">
+                    <div class="ma-avatar"
+                         th:text="${#strings.substring(m.vorname,0,1) + #strings.substring(m.nachname,0,1)}"></div>
+                    <div class="ma-name" th:text="${m.vorname} + ' ' + ${m.nachname}"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Spalte 3: Kalender -->
+        <section class="buchung-section buchung-col buchung-col-kalender" id="section-kalender">
+            <h3>Termin wählen</h3>
+            <div class="kalender-wrapper">
+                <div class="kalender-placeholder" id="kalenderPlaceholder">
+                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="4" width="18" height="18" rx="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                    Zuerst Dienstleistung &amp; Mitarbeiter wählen
+                </div>
+                <div id="kalenderInhalt" style="display:none">
+                    <div class="kalender-nav">
+                        <button id="kalenderPrev" aria-label="Vorheriger Monat">&#8249;</button>
+                        <span id="kalenderMonatLabel"></span>
+                        <button id="kalenderNext" aria-label="Nächster Monat">&#8250;</button>
+                    </div>
+                    <div class="kalender-grid" id="kalenderGrid"></div>
+                    <div class="kalender-loading" id="kalenderLoading" style="display:none">Lade…</div>
+                </div>
+            </div>
+        </section>
+
+    </div><!-- /.buchung-layout -->
+
+    <!-- Ausgewählte Termine + Notizen + Button (unterhalb, erscheinen bei Bedarf) -->
+    <div class="termine-uebersicht" id="termineUebersicht" style="display:none">
+        <h4>Ausgewählte Termine</h4>
+        <ul id="termineList"></ul>
+    </div>
+
+    <div class="buchung-section" id="section-notizen" style="display:none">
+        <label for="notizen" style="font-weight:600;font-size:0.9rem;">Notizen (optional)</label>
+        <textarea id="notizen" rows="3"
+                  placeholder="Besondere Wünsche oder Hinweise…"
+                  style="width:100%;padding:0.7rem 1rem;border:1px solid #ddd;border-radius:6px;
+                         font-size:1rem;margin-top:0.4rem;font-family:inherit;resize:vertical;"></textarea>
+    </div>
+
+    <button class="btn-primary btn-lg" id="btnWeiter" style="display:none">
+        Weiter zur Buchung →
+    </button>
+</main>
+
+<!-- Zeitslot-Popup -->
+<div class="zeitslot-popup" id="zeitslotPopup" style="display:none" role="dialog" aria-modal="true">
+    <div class="zeitslot-popup-inner">
+        <div class="zeitslot-popup-header">
+            <span id="zeitslotDatumLabel"></span>
+            <button class="zeitslot-close-btn" id="zeitslotClose" aria-label="Schließen">&#x2715;</button>
+        </div>
+        <div class="zeitslot-loading" id="zeitslotLoading">Lade Zeitslots…</div>
+        <div class="zeitslot-grid" id="zeitslotGrid"></div>
+        <button class="btn-primary" id="zeitslotBestaetigen" style="width:100%;display:none;margin-top:0.5rem;">
+            Auswahl bestätigen
+        </button>
+    </div>
+</div>
+
+<!-- Buchungs-Modal -->
+<div class="buchung-modal-overlay" id="buchungModal" style="display:none" role="dialog" aria-modal="true">
+    <div class="buchung-modal">
+        <h3>Buchung bestätigen</h3>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Datum</th><th>Uhrzeit</th><th>Dienstleistung</th><th>Mitarbeiter</th>
+                </tr>
+            </thead>
+            <tbody id="buchungModalBody"></tbody>
+        </table>
+        <div class="buchung-modal-actions">
+            <button class="btn-secondary-dark" id="btnModalAbbrechen">Abbrechen</button>
+            <button class="btn-primary" id="btnBuchungAbschliessen">Buchung abschließen</button>
+        </div>
+        <div id="buchungFortschritt" style="display:none;text-align:center;color:#3498db;padding:0.8rem;">Wird gebucht…</div>
+        <div id="buchungFehler" class="alert alert-error" style="display:none;margin-top:1rem;"></div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<script th:src="@{/js/buchung.js}"></script>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+</body>
+</html>

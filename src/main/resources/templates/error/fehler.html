@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${fehlerCode} + ' – Buchungssystem'">Fehler</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div class="error-page">
+        <div class="error-code" th:text="${fehlerCode}">500</div>
+        <h2 th:text="${fehlerTitel}">Fehler</h2>
+        <p th:text="${fehlerMeldung}">Ein Fehler ist aufgetreten.</p>
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <a th:href="@{/}" class="btn-primary">Zur Startseite</a>
+            <a href="javascript:history.back()" class="btn-secondary-dark">← Zurück</a>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+</body>
+</html>

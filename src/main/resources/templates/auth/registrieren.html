@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrieren – Buchungssystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div class="form-card">
+        <h2>Konto erstellen</h2>
+
+        <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
+
+        <form th:action="@{/registrieren}" method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="vorname">Vorname</label>
+                    <input type="text" id="vorname" name="vorname" required placeholder="Max">
+                </div>
+                <div class="form-group">
+                    <label for="nachname">Nachname</label>
+                    <input type="text" id="nachname" name="nachname" required placeholder="Mustermann">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="email">E-Mail</label>
+                <input type="email" id="email" name="email" required placeholder="ihre@email.de">
+            </div>
+            <div class="form-group">
+                <label for="telefon">Telefon (optional)</label>
+                <input type="tel" id="telefon" name="telefon" placeholder="+49 123 456789">
+            </div>
+            <div class="form-group">
+                <label for="passwort">Passwort</label>
+                <input type="password" id="passwort" name="passwort" required placeholder="Mindestens 8 Zeichen">
+            </div>
+            <div class="form-group" style="margin-top: 1rem;">
+                <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" name="datenschutzAkzeptiert" required style="margin-top: 3px; flex-shrink: 0;">
+                    <span>Ich habe die <a th:href="@{/datenschutz}" target="_blank">Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner personenbezogenen Daten einverstanden.</span>
+                </label>
+            </div>
+            <button type="submit" class="btn-primary btn-block">Konto erstellen</button>
+        </form>
+
+        <p class="form-footer">
+            Bereits registriert? <a th:href="@{/login}">Einloggen</a>
+        </p>
+    </div>
+</main>
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+</body>
+</html>

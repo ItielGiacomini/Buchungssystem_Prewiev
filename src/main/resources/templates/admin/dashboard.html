@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard – Buchungssystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
+    <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
+
+    <h1>Admin Dashboard</h1>
+
+    <!-- Statistiken -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number" th:text="${gesamtBuchungen}">0</div>
+            <div class="stat-label">Buchungen gesamt</div>
+        </div>
+        <div class="stat-card stat-yellow">
+            <div class="stat-number" th:text="${ausstehend}">0</div>
+            <div class="stat-label">Ausstehend</div>
+        </div>
+        <div class="stat-card stat-green">
+            <div class="stat-number" th:text="${bestaetigt}">0</div>
+            <div class="stat-label">Bestätigt</div>
+        </div>
+        <div class="stat-card stat-red">
+            <div class="stat-number" th:text="${storniert}">0</div>
+            <div class="stat-label">Storniert</div>
+        </div>
+        <div class="stat-card stat-blue">
+            <div class="stat-number" th:text="${aktiveMitarbeiter}">0</div>
+            <div class="stat-label">Aktive Mitarbeiter</div>
+        </div>
+        <div class="stat-card stat-blue">
+            <div class="stat-number" th:text="${aktiveBenutzer}">0</div>
+            <div class="stat-label">Aktive Benutzer</div>
+        </div>
+    </div>
+
+    <!-- Alle Buchungen -->
+    <div class="card">
+        <div class="section-header">
+            <h2>Buchungen
+                <span th:if="${!alleBuchungen.empty}"
+                      style="font-size:0.85rem;font-weight:400;color:#888;margin-left:0.5rem;"
+                      th:text="'(' + ${alleBuchungen.size()} + ')'"></span>
+            </h2>
+        </div>
+
+        <!-- Filter-Leiste -->
+        <form method="get" th:action="@{/admin}" class="filter-bar" style="margin-bottom:1rem;">
+            <input type="search" name="suche" th:value="${suche}"
+                   placeholder="Kunde, Mitarbeiter oder Dienstleistung…">
+            <div class="filter-tabs">
+                <a th:href="@{/admin(suche=${suche})}"
+                   th:classappend="${statusFilter == ''} ? ' aktiv'" class="filter-tab">Alle</a>
+                <a th:href="@{/admin(statusFilter='AUSSTEHEND', suche=${suche})}"
+                   th:classappend="${statusFilter == 'AUSSTEHEND'} ? ' aktiv'" class="filter-tab">Ausstehend</a>
+                <a th:href="@{/admin(statusFilter='BESTAETIGT', suche=${suche})}"
+                   th:classappend="${statusFilter == 'BESTAETIGT'} ? ' aktiv'" class="filter-tab">Bestätigt</a>
+                <a th:href="@{/admin(statusFilter='ABGESCHLOSSEN', suche=${suche})}"
+                   th:classappend="${statusFilter == 'ABGESCHLOSSEN'} ? ' aktiv'" class="filter-tab">Abgeschlossen</a>
+                <a th:href="@{/admin(statusFilter='STORNIERT', suche=${suche})}"
+                   th:classappend="${statusFilter == 'STORNIERT'} ? ' aktiv'" class="filter-tab">Storniert</a>
+            </div>
+            <button type="submit" class="btn-primary-sm">Suchen</button>
+            <a th:if="${!suche.empty}" th:href="@{/admin(statusFilter=${statusFilter})}"
+               class="filter-tab" style="color:#e74c3c;">✕ Suche löschen</a>
+        </form>
+
+        <div class="table-scroll">
+        <table th:unless="${alleBuchungen.empty}" class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Kunde</th>
+                    <th>Datum</th>
+                    <th>Dienstleistung</th>
+                    <th>Mitarbeiter</th>
+                    <th>Status</th>
+                    <th>Aktion</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="b : ${alleBuchungen}">
+                    <td th:text="${b.id}"></td>
+                    <td>
+                        <div th:text="${b.benutzer.vorname} + ' ' + ${b.benutzer.nachname}"></div>
+                        <div style="font-size:0.78rem;color:#888;" th:text="${b.benutzer.email}"></div>
+                    </td>
+                    <td th:text="${#temporals.format(b.datum, 'dd.MM.yyyy')} + ', ' + ${b.startUhrzeit}"></td>
+                    <td th:text="${b.dienstleistung.name}"></td>
+                    <td th:text="${b.mitarbeiter.vorname} + ' ' + ${b.mitarbeiter.nachname}"></td>
+                    <td>
+                        <span class="status-badge" th:classappend="'status-' + ${b.status.name().toLowerCase()}" th:text="${b.status.name() == 'AUSSTEHEND' ? 'Ausstehend' : (b.status.name() == 'BESTAETIGT' ? 'Bestätigt' : (b.status.name() == 'ABGESCHLOSSEN' ? 'Abgeschlossen' : 'Storniert'))}"></span>
+                    </td>
+                    <td>
+                        <form th:action="@{/admin/buchungen/{id}/status(id=${b.id})}" method="post"
+                              style="display:flex; gap:0.4rem; align-items:center;">
+                            <select name="status" style="padding:0.25rem 0.4rem;border-radius:4px;border:1px solid #ddd;font-size:0.82rem;">
+                                <option value="AUSSTEHEND"   th:selected="${b.status.name() == 'AUSSTEHEND'}">Ausstehend</option>
+                                <option value="BESTAETIGT"   th:selected="${b.status.name() == 'BESTAETIGT'}">Bestätigt</option>
+                                <option value="ABGESCHLOSSEN" th:selected="${b.status.name() == 'ABGESCHLOSSEN'}">Abgeschlossen</option>
+                                <option value="STORNIERT"    th:selected="${b.status.name() == 'STORNIERT'}">Storniert</option>
+                            </select>
+                            <button type="submit" class="btn-primary-sm">Setzen</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+        <p th:if="${alleBuchungen.empty}" class="text-muted" style="padding:1rem 0;">
+            Keine Buchungen für die gewählten Filter.
+        </p>
+    </div>
+
+    <!-- Mitarbeiter -->
+    <div class="card">
+        <div class="section-header">
+            <h2>Mitarbeiter</h2>
+            <a th:href="@{/admin/mitarbeiter/neu}" class="btn-primary">+ Mitarbeiter hinzufügen</a>
+        </div>
+        <div class="table-scroll">
+        <table th:unless="${alleMitarbeiter.empty}" class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>E-Mail</th>
+                    <th>Status</th>
+                    <th>Beschäftigung</th>
+                    <th>Login-Status</th>
+                    <th>Aktion</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="m : ${alleMitarbeiter}">
+                    <td th:text="${m.vorname} + ' ' + ${m.nachname}"></td>
+                    <td th:text="${m.email}"></td>
+                    <td th:text="${m.aktiv} ? 'Aktiv' : 'Inaktiv'"></td>
+                    <td th:text="${m.beschaeftigung != null ? (m.beschaeftigung.name() == 'VOLLZEIT' ? 'Vollzeit' : 'Teilzeit') : '–'}"></td>
+                    <td>
+                        <span th:if="${m.benutzerAccount != null}" style="color:#27ae60;font-weight:600;">✓ Eingeloggt </span>
+                        <span th:if="${m.benutzerAccount == null}" style="color: #fa1a1a;">✗ Ausgeloggt</span>
+                    </td>
+                    <td>
+                        <a th:href="@{/admin/mitarbeiter/{id}/einstellungen(id=${m.id})}" class="btn-primary-sm">Bearbeiten</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+    </div>
+
+    <!-- Dienstleistungen -->
+    <div class="card">
+        <div class="section-header">
+            <h2>Dienstleistungen</h2>
+            <a th:href="@{/admin/dienstleistungen/neu}" class="btn-primary">+ Dienstleistung anlegen</a>
+        </div>
+        <div class="table-scroll">
+        <table th:unless="${alleDienstleistungen.empty}" class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Dauer</th>
+                    <th>Preis</th>
+                    <th>Status</th>
+                    <th>Aktion</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="d : ${alleDienstleistungen}">
+                    <td th:text="${d.name}"></td>
+                    <td th:text="${d.dauerMinuten} + ' Min.'"></td>
+                    <td th:text="${d.preis} + ' €'"></td>
+                    <td th:text="${d.aktiv} ? 'Aktiv' : 'Inaktiv'"></td>
+                    <td>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <a th:href="@{/admin/dienstleistungen/{id}/bearbeiten(id=${d.id})}"
+                            class="btn-primary-sm">Bearbeiten</a>
+                            <form th:if="${d.aktiv}"
+                                th:action="@{/admin/dienstleistungen/{id}/deaktivieren(id=${d.id})}" method="post"
+                                data-confirm="Dienstleistung wirklich deaktivieren?">
+                                <button type="submit" class="btn-danger-sm">Deaktivieren</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+        <p th:if="${alleDienstleistungen.empty}" class="text-muted">Keine Dienstleistungen vorhanden.</p>
+    </div>
+
+    <!-- Benutzer -->
+    <div class="card">
+        <div class="section-header">
+            <h2>Kunden</h2>
+        </div>
+        <div class="table-scroll">
+        <table th:unless="${alleBenutzer.empty}" class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>E-Mail</th>
+                    <th>Rolle</th>
+                    <th>Status</th>
+                    <th>Aktion</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="b : ${alleBenutzer}">
+                    <td th:text="${b.vorname} + ' ' + ${b.nachname}"></td>
+                    <td th:text="${b.email}"></td>
+                    <td th:text="${b.rolle.name}"></td>
+                    <td th:text="${b.aktiv} ? 'Aktiv' : 'Inaktiv'"></td>
+                    <td>
+                        <form th:if="${b.aktiv}"
+                              th:action="@{/admin/benutzer/{id}/deaktivieren(id=${b.id})}" method="post"
+                              data-confirm="Benutzer wirklich deaktivieren?">
+                            <button type="submit" class="btn-danger-sm">Deaktivieren</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+    </div>
+</main>
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<script th:src="@{/js/confirm.js}"></script>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+</body>
+</html>

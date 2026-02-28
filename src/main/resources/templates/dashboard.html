@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard – Buchungssystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
+    <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
+
+    <div class="dashboard-header">
+        <h1>Willkommen, <span th:text="${benutzer.vorname}"></span>!</h1>
+        <p>Hier sehen Sie alle Ihre Buchungen.</p>
+    </div>
+
+    <!-- Buchungen Tabelle -->
+    <div class="card">
+        <h2>Meine Buchungen</h2>
+
+        <div th:if="${buchungen.empty}" class="empty-state">
+            <p>Sie haben noch keine Buchungen.</p>
+            <a th:href="@{/buchungen/neu}" class="btn-primary">Ersten Termin buchen</a>
+        </div>
+
+        <table th:unless="${buchungen.empty}" class="table">
+            <thead>
+                <tr>
+                    <th>Datum</th>
+                    <th>Uhrzeit</th>
+                    <th>Dienstleistung</th>
+                    <th>Mitarbeiter</th>
+                    <th>Status</th>
+                    <th>Aktion</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="buchung : ${buchungen}">
+                    <td>
+                        <a th:href="@{/buchungen/{id}(id=${buchung.id})}"
+                            th:text="${#temporals.format(buchung.datum, 'dd.MM.yyyy')}"
+                            style="color: #3498db; text-decoration: none;">
+                        </a>
+                    </td>
+                    <!--  <td th:text="${buchung.datum}"></td> --> <!--Zeitweilig ändern: Versuch die Datumsantzeige zu verlinken-->
+                    <td th:text="${buchung.startUhrzeit} + ' – ' + ${buchung.endUhrzeit}"></td>
+                    <td th:text="${buchung.dienstleistung.name}"></td>
+                    <td th:text="${buchung.mitarbeiter.vorname} + ' ' + ${buchung.mitarbeiter.nachname}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${buchung.status.name() == 'BESTAETIGT'} ? 'badge-green' :
+                                             (${buchung.status.name() == 'STORNIERT'} ? 'badge-red' : 'badge-yellow')"
+                              th:text="${buchung.status}">
+                        </span>
+                    </td>
+                    <td>
+                        <form th:if="${buchung.status.name() != 'STORNIERT' && buchung.status.name() != 'ABGESCHLOSSEN'}"
+                              th:action="@{/buchungen/{id}/stornieren(id=${buchung.id})}" method="post"
+                              data-confirm="Buchung wirklich stornieren?">
+                            <button type="submit" class="btn-danger-sm">Stornieren</button>
+                        </form>
+                        <span th:if="${buchung.status.name() == 'STORNIERT'}" class="text-muted">–</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<script th:src="@{/js/confirm.js}"></script>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+</body>
+</html>

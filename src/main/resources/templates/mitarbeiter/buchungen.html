@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meine Buchungen – Buchungssystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
+    <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="margin: 0;">Meine Buchungen</h2>
+        <a th:href="@{/mitarbeiter/dashboard}" class="btn-secondary-dark">← Zurück</a>
+    </div>
+
+    <!-- Filter -->
+    <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        <a th:href="@{/mitarbeiter/buchungen(filter='kommend')}"
+           th:style="${filter == 'kommend'} ? 'background:#3498db;color:#fff;padding:0.35rem 1rem;border-radius:20px;text-decoration:none;font-size:0.85rem;' : 'background:#f0f0f0;color:#555;padding:0.35rem 1rem;border-radius:20px;text-decoration:none;font-size:0.85rem;'">
+            Kommende
+        </a>
+        <a th:href="@{/mitarbeiter/buchungen(filter='vergangen')}"
+           th:style="${filter == 'vergangen'} ? 'background:#3498db;color:#fff;padding:0.35rem 1rem;border-radius:20px;text-decoration:none;font-size:0.85rem;' : 'background:#f0f0f0;color:#555;padding:0.35rem 1rem;border-radius:20px;text-decoration:none;font-size:0.85rem;'">
+            Vergangene
+        </a>
+        <a th:href="@{/mitarbeiter/buchungen(filter='alle')}"
+           th:style="${filter == 'alle'} ? 'background:#3498db;color:#fff;padding:0.35rem 1rem;border-radius:20px;text-decoration:none;font-size:0.85rem;' : 'background:#f0f0f0;color:#555;padding:0.35rem 1rem;border-radius:20px;text-decoration:none;font-size:0.85rem;'">
+            Alle
+        </a>
+    </div>
+
+    <div class="card">
+        <p th:if="${buchungen.empty}" style="color: #999;">Keine Buchungen vorhanden.</p>
+        <table th:unless="${buchungen.empty}" class="table">
+            <thead>
+                <tr>
+                    <th>Datum</th>
+                    <th>Zeit</th>
+                    <th>Dienstleistung</th>
+                    <th>Kunde</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="b : ${buchungen}">
+                    <td th:text="${#temporals.format(b.datum, 'dd.MM.yyyy')}"></td>
+                    <td th:text="${b.startUhrzeit} + ' – ' + ${b.endUhrzeit}"></td>
+                    <td th:text="${b.dienstleistung.name}"></td>
+                    <td th:text="${b.benutzer.vorname} + ' ' + ${b.benutzer.nachname}"></td>
+                    <td>
+                        <span th:class="${'status-badge status-' + b.status.name().toLowerCase()}"
+                              th:text="${b.status.name() == 'AUSSTEHEND'} ? 'Ausstehend' :
+                                        (b.status.name() == 'BESTAETIGT' ? 'Bestätigt' :
+                                        (b.status.name() == 'ABGESCHLOSSEN' ? 'Abgeschlossen' : 'Storniert'))">
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+</body>
+</html>

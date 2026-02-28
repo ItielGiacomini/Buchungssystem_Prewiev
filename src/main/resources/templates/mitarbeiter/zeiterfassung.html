@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeiterfassung – Buchungssystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
+    <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
+
+    <div class="section-header" style="margin-bottom: 1.2rem;">
+        <h2>Zeiterfassung</h2>
+        <div style="display: flex; gap: 0.7rem;">
+            <a th:href="@{/mitarbeiter/zeiterfassung/export}" class="btn-primary"
+               style="background: #27ae60;">CSV exportieren</a>
+            <a th:href="@{/mitarbeiter/dashboard}" class="btn-secondary-dark">← Zurück</a>
+        </div>
+    </div>
+
+    <!-- Statistik -->
+    <div class="stat-boxes">
+        <div class="stat-box">
+            <div class="stat-label">Diese Woche</div>
+            <div class="stat-value" th:text="${wocheStunden}"></div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Dieser Monat</div>
+            <div class="stat-value" th:text="${monatStunden}"></div>
+        </div>
+    </div>
+
+    <!-- Stempeluhr -->
+    <div th:class="${offenerEintrag != null} ? 'stempel-block eingestempelt' : 'stempel-block ausgestempelt'">
+        <div>
+            <div th:if="${offenerEintrag != null}" class="stempel-status gruen">
+                ● Eingestempelt seit <span th:text="${offenerEintrag.startUhrzeit}"></span> Uhr
+            </div>
+            <div th:if="${offenerEintrag == null}" class="stempel-status grau">
+                Nicht eingestempelt
+            </div>
+            <!-- Startzeit-Korrektur für offenen Eintrag -->
+            <form th:if="${offenerEintrag != null}"
+                  th:action="@{/mitarbeiter/zeiterfassung/startzeit-korrigieren}" method="post"
+                  style="margin-top: 0.6rem; display: flex; gap: 0.5rem; align-items: center;">
+                <input type="hidden" name="eintragsId" th:value="${offenerEintrag.id}">
+                <input type="time" name="neueStartzeit"
+                       th:value="${offenerEintrag.startUhrzeit}"
+                       style="padding: 0.3rem 0.5rem; border-radius: 6px; border: 1px solid #ccc;">
+                <button type="submit" class="btn-secondary-dark" style="padding: 0.3rem 0.8rem; font-size: 0.85rem;">
+                    Startzeit korrigieren
+                </button>
+            </form>
+        </div>
+        <div style="display: flex; gap: 0.7rem;">
+            <form th:if="${offenerEintrag == null}"
+                  th:action="@{/mitarbeiter/zeiterfassung/einstempeln}" method="post">
+                <button type="submit" class="btn-primary" style="background: #27ae60; padding: 0.7rem 1.5rem;">
+                    Einstempeln
+                </button>
+            </form>
+            <form th:if="${offenerEintrag != null}"
+                  th:action="@{/mitarbeiter/zeiterfassung/ausstempeln}" method="post">
+                <button type="submit" class="btn-primary"
+                        style="background: #e74c3c; padding: 0.7rem 1.5rem;"
+                        data-confirm="Wirklich ausstempeln?">
+                    Ausstempeln
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Manuelle Erfassung -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 1rem;">Manuellen Eintrag hinzufügen</h3>
+        <form th:action="@{/mitarbeiter/zeiterfassung/manuell}" method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="datum">Datum</label>
+                    <input type="date" id="datum" name="datum" required
+                           th:value="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}">
+                </div>
+                <div class="form-group">
+                    <label for="startUhrzeit">Von</label>
+                    <input type="time" id="startUhrzeit" name="startUhrzeit" required value="09:00">
+                </div>
+                <div class="form-group">
+                    <label for="endUhrzeit">Bis</label>
+                    <input type="time" id="endUhrzeit" name="endUhrzeit" value="17:00">
+                </div>
+                <div class="form-group">
+                    <label for="pauseMinuten">Pause (Min.)</label>
+                    <input type="number" id="pauseMinuten" name="pauseMinuten" min="0" value="0">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="notiz">Notiz (optional)</label>
+                <input type="text" id="notiz" name="notiz" placeholder="z.B. Nacharbeit Projekt X">
+            </div>
+            <button type="submit" class="btn-primary">Eintrag speichern</button>
+        </form>
+    </div>
+
+    <!-- Verlaufstabelle -->
+    <div class="card">
+        <div class="section-header" style="margin-bottom: 0.8rem;">
+            <h3>Verlauf</h3>
+            <div class="filter-tabs">
+                <a th:href="@{/mitarbeiter/zeiterfassung(tage=30)}"
+                   th:class="${tage == 30} ? 'filter-tab aktiv' : 'filter-tab'">30 Tage</a>
+                <a th:href="@{/mitarbeiter/zeiterfassung(tage=60)}"
+                   th:class="${tage == 60} ? 'filter-tab aktiv' : 'filter-tab'">60 Tage</a>
+                <a th:href="@{/mitarbeiter/zeiterfassung(tage=90)}"
+                   th:class="${tage == 90} ? 'filter-tab aktiv' : 'filter-tab'">90 Tage</a>
+            </div>
+        </div>
+        <p th:if="${eintraege.empty}" style="color: #999;">Keine Einträge im gewählten Zeitraum.</p>
+        <div class="table-scroll">
+        <table th:unless="${eintraege.empty}" class="table">
+            <thead>
+                <tr>
+                    <th>Datum</th>
+                    <th>Von</th>
+                    <th>Bis</th>
+                    <th>Pause</th>
+                    <th>Netto</th>
+                    <th>Notiz</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="e : ${eintraege}">
+                    <td th:text="${#temporals.format(e.datum, 'dd.MM.yyyy')}"></td>
+                    <td th:text="${e.startUhrzeit}"></td>
+                    <td>
+                        <span th:if="${e.endUhrzeit != null}" th:text="${e.endUhrzeit}"></span>
+                        <span th:if="${e.endUhrzeit == null}" style="color: #27ae60; font-weight: 600;">läuft</span>
+                    </td>
+                    <td th:text="${e.pauseMinuten} + ' Min.'"></td>
+                    <td class="netto-stunden" th:text="${e.nettoFormatiert}"></td>
+                    <td>
+                        <span th:if="${e.notiz}" th:text="${e.notiz}"></span>
+                        <span th:if="${e.manuellBearbeitet}" class="manuell-badge">manuell</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+<script th:src="@{/js/confirm.js}" defer></script>
+</body>
+</html>

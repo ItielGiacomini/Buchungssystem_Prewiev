@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buchungsdetails – Buchungssystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
+    <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
+
+    <div class="card">
+        <h2>Buchungsdetails</h2>
+
+        <table class="detail-table">
+            <tr>
+                <td class="detail-label">Dienstleistung</td>
+                <td th:text="${buchung.dienstleistung.name}"></td>
+            </tr>
+            <tr>
+                <td class="detail-label">Mitarbeiter</td>
+                <td th:text="${buchung.mitarbeiter.vorname} + ' ' + ${buchung.mitarbeiter.nachname}"></td>
+            </tr>
+            <tr>
+                <td class="detail-label">Datum</td>
+                <td th:text="${#temporals.format(buchung.datum, 'dd.MM.yyyy')}"></td>
+            </tr>
+            <tr>
+                <td class="detail-label">Uhrzeit</td>
+                <td th:text="${buchung.startUhrzeit} + ' – ' + ${buchung.endUhrzeit}"></td>
+            </tr>
+            <tr>
+                <td class="detail-label">Preis</td>
+                <td th:text="${buchung.dienstleistung.preis} + ' €'"></td>
+            </tr>
+            <tr>
+                <td class="detail-label">Status</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${buchung.status.name() == 'BESTAETIGT'} ? 'badge-green' :
+                                         (${buchung.status.name() == 'STORNIERT'} ? 'badge-red' : 'badge-yellow')"
+                          th:text="${buchung.status}">
+                    </span>
+                </td>
+            </tr>
+            <tr th:if="${buchung.notizen != null and !buchung.notizen.isEmpty()}">
+                <td class="detail-label">Notizen</td>
+                <td th:text="${buchung.notizen}"></td>
+            </tr>
+            <tr>
+                <td class="detail-label">Erstellt am</td>
+                <td th:text="${buchung.erstelltAm}"></td>
+            </tr>
+        </table>
+
+        <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+            <a th:href="@{/dashboard}" class="btn-secondary-dark">← Zurück</a>
+            <form th:if="${buchung.status.name() != 'STORNIERT' && buchung.status.name() != 'ABGESCHLOSSEN'}"
+                  th:action="@{/buchungen/{id}/stornieren(id=${buchung.id})}" method="post"
+                  onsubmit="return confirm('Buchung wirklich stornieren?')">
+                <button type="submit" class="btn-danger-sm" style="padding: 0.7rem 1.5rem; font-size: 1rem;">
+                    Buchung stornieren
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Status-Verlauf -->
+    <div class="card">
+        <h2>Status-Verlauf</h2>
+        <div th:if="${logs.empty}" class="text-muted">Kein Status-Verlauf vorhanden.</div>
+        <table th:unless="${logs.empty}" class="table">
+            <thead>
+                <tr>
+                    <th>Datum</th>
+                    <th>Alter Status</th>
+                    <th>Neuer Status</th>
+                    <th>Kommentar</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="log : ${logs}">
+                    <td th:text="${log.geaendertAm}"></td>
+                    <td th:text="${log.alterStatus != null ? log.alterStatus : '–'}"></td>
+                    <td th:text="${log.neuerStatus}"></td>
+                    <td th:text="${log.kommentar != null ? log.kommentar : '–'}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<!--
+    ╔══════════════════════════════════════════════════════════╗
+    ║  TEMPLATE – Datenschutzerklärung (DSGVO Art. 13/14)     ║
+    ║  Suche nach "[ANPASSEN]" für alle anzupassenden Stellen  ║
+    ╚══════════════════════════════════════════════════════════╝
+-->
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datenschutz – Buchungssystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div class="card">
+        <h1>Datenschutzerklärung</h1>
+        <!-- [ANPASSEN] Datum der letzten Aktualisierung -->
+        <p style="color:#999; font-size:0.85rem;">Stand: Januar 2025</p>
+
+        <!-- ══════════════════════════════════════════ -->
+        <h3>1. Verantwortlicher</h3>
+        <p>
+            <!-- [ANPASSEN] Vollständige Kontaktdaten des Verantwortlichen (§ 13 DSGVO) -->
+            Verantwortlicher im Sinne der DSGVO ist:<br><br>
+            <strong>[VORNAME NACHNAME / FIRMENNAME]</strong><br>
+            [STRAßE UND HAUSNUMMER]<br>
+            [PLZ ORT]<br>
+            Deutschland<br><br>
+            <!-- [ANPASSEN] Datenschutz-Kontaktadresse -->
+            E-Mail: <a href="mailto:[datenschutz@ihre-domain.de]">[datenschutz@ihre-domain.de]</a>
+        </p>
+
+        <!-- ══════════════════════════════════════════ -->
+        <h3>2. Erhobene Daten und Zwecke der Verarbeitung</h3>
+
+        <h4>2.1 Registrierung und Nutzerkonto</h4>
+        <p>
+            Bei der Registrierung erheben wir folgende personenbezogene Daten:<br>
+            <strong>Pflichtangaben:</strong> Vorname, Nachname, E-Mail-Adresse, Passwort (verschlüsselt)<br>
+            <strong>Optionale Angaben:</strong> Telefonnummer
+        </p>
+        <p>
+            <strong>Zweck:</strong> Verwaltung Ihres Nutzerkontos und Ermöglichung der Buchungsfunktionen.<br>
+            <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung)
+        </p>
+
+        <h4>2.2 Buchungsdaten</h4>
+        <p>
+            Bei der Durchführung einer Buchung speichern wir: gewählte Dienstleistung, Mitarbeiter,
+            Datum, Uhrzeit, optionale Notizen sowie den Buchungsstatus und den Verlauf von
+            Statusänderungen (Audit-Log).
+        </p>
+        <p>
+            <strong>Zweck:</strong> Durchführung und Verwaltung der vereinbarten Dienstleistung.<br>
+            <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung)
+        </p>
+
+        <h4>2.3 E-Mail-Kommunikation</h4>
+        <p>
+            Wir versenden transaktionale E-Mails für Buchungsbestätigungen, Stornierungen und
+            Passwortzurücksetzungen.
+        </p>
+        <p>
+            <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) bzw.
+            Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Kontosicherheit)
+        </p>
+
+        <h4>2.4 Technisch notwendige Cookies</h4>
+        <p>
+            Wir verwenden ausschließlich einen Session-Cookie, der für den Login-Vorgang technisch
+            notwendig ist. Dieser Cookie enthält keine personenbezogenen Daten, wird nach dem
+            Schließen des Browsers oder nach 30 Minuten Inaktivität automatisch gelöscht und
+            erfordert keine Einwilligung (§ 25 Abs. 2 TTDSG).
+        </p>
+
+        <!-- ══════════════════════════════════════════ -->
+        <h3>3. Speicherdauer</h3>
+        <p>
+            <!-- [ANPASSEN] Aufbewahrungsfristen an gesetzliche und betriebliche Anforderungen anpassen -->
+            Ihre Daten werden gespeichert, solange Ihr Nutzerkonto aktiv ist. Nach Kündigung
+            bzw. Löschung Ihres Kontos werden Ihre personenbezogenen Daten unverzüglich gelöscht,
+            soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen
+            (z.B. steuerrechtliche Aufbewahrung von Geschäftsunterlagen nach § 147 AO:
+            <strong>10 Jahre</strong>).
+        </p>
+
+        <!-- ══════════════════════════════════════════ -->
+        <h3>4. Weitergabe an Dritte</h3>
+        <p>
+            <!-- [ANPASSEN] Falls externe Dienste genutzt werden (z.B. Zahlungsdienstleister, Analytics) -->
+            Ihre Daten werden nicht an Dritte weitergegeben, es sei denn, dies ist zur
+            Vertragserfüllung erforderlich oder gesetzlich vorgeschrieben.
+        </p>
+        <p>
+            <!-- [ANPASSEN] E-Mail-Provider eintragen -->
+            Für den E-Mail-Versand nutzen wir den Dienst <strong>[MAIL-PROVIDER, z.B. Postmark / IONOS]</strong>,
+            <!-- [ANPASSEN] Serverstandort des Mail-Providers -->
+            mit Servern in <strong>[Deutschland / EU]</strong>. Es liegt ein
+            Auftragsverarbeitungsvertrag (AVV) gemäß Art. 28 DSGVO vor.
+        </p>
+
+        <!-- ══════════════════════════════════════════ -->
+        <h3>5. Drittlandtransfers</h3>
+        <p>
+            <!-- [ANPASSEN] Prüfen ob eure Dienste Daten außerhalb der EU übertragen -->
+            Eine Übermittlung personenbezogener Daten in Drittländer außerhalb der EU/EWR findet
+            <strong>nicht statt</strong>.
+            <!-- Alternativ: -->
+            <!--
+            Die Übermittlung an [LAND] erfolgt auf Basis von
+            [Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO) / Angemessenheitsbeschluss].
+            -->
+        </p>
+
+        <!-- ══════════════════════════════════════════ -->
+        <h3>6. Ihre Rechte als betroffene Person</h3>
+        <p>Ihnen stehen gemäß DSGVO folgende Rechte zu:</p>
+        <ul>
+            <li>
+                <strong>Auskunftsrecht (Art. 15 DSGVO):</strong>
+                Sie können Auskunft über die von uns gespeicherten Daten verlangen.
+            </li>
+            <li>
+                <strong>Berichtigungsrecht (Art. 16 DSGVO):</strong>
+                Sie können die Berichtigung unrichtiger Daten verlangen.
+                Profilangaben können Sie jederzeit selbst im Nutzerkonto anpassen.
+            </li>
+            <li>
+                <strong>Recht auf Löschung (Art. 17 DSGVO):</strong>
+                Sie können die Löschung Ihrer personenbezogenen Daten verlangen.
+                Dies ist direkt über die Funktion „Konto löschen" in Ihrem Profil möglich.
+            </li>
+            <li>
+                <strong>Recht auf Einschränkung der Verarbeitung (Art. 18 DSGVO):</strong>
+                Sie können die Einschränkung der Verarbeitung Ihrer Daten verlangen.
+            </li>
+            <li>
+                <strong>Datenportabilität (Art. 20 DSGVO):</strong>
+                <!-- [ANPASSEN] Sofern Datenexport noch nicht implementiert, ggf. via E-Mail-Anfrage anbieten -->
+                Sie können eine Kopie Ihrer Daten in einem maschinenlesbaren Format anfordern.
+                Bitte wenden Sie sich dazu an unsere Datenschutz-E-Mail-Adresse.
+            </li>
+            <li>
+                <strong>Widerspruchsrecht (Art. 21 DSGVO):</strong>
+                Sie können der Verarbeitung Ihrer Daten auf Basis berechtigter Interessen
+                widersprechen.
+            </li>
+            <li>
+                <strong>Widerruf einer Einwilligung (Art. 7 Abs. 3 DSGVO):</strong>
+                Eine erteilte Einwilligung können Sie jederzeit mit Wirkung für die Zukunft
+                widerrufen.
+            </li>
+        </ul>
+
+        <!-- ══════════════════════════════════════════ -->
+        <h3>7. Beschwerderecht bei der Aufsichtsbehörde</h3>
+        <p>
+            Sie haben das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren
+            (Art. 77 DSGVO). Die zuständige Behörde richtet sich nach Ihrem Wohnsitz oder
+            dem Sitz unseres Unternehmens.
+        </p>
+        <p>
+            <!-- [ANPASSEN] Zuständige Aufsichtsbehörde je nach Bundesland des Unternehmenssitzes eintragen -->
+            <!-- Beispiele:
+                 Bayern:             Bayerisches Landesamt für Datenschutzaufsicht (BayLDA), https://www.lda.bayern.de
+                 Baden-Württemberg:  Der Landesbeauftragte für den Datenschutz, https://www.baden-wuerttemberg.datenschutz.de
+                 NRW:                Landesbeauftragte für Datenschutz und Informationsfreiheit NRW, https://www.ldi.nrw.de
+                 Bundesbehörden:     Bundesbeauftragter für den Datenschutz (BfDI), https://www.bfdi.bund.de
+            -->
+            Zuständige Aufsichtsbehörde:<br>
+            <strong>[NAME DER AUFSICHTSBEHÖRDE]</strong><br>
+            [ADRESSE]<br>
+            <a href="[URL]" target="_blank" rel="noopener">[URL]</a>
+        </p>
+
+        <!-- ══════════════════════════════════════════ -->
+        <h3>8. Kontakt Datenschutz</h3>
+        <p>
+            Bei Fragen oder zur Ausübung Ihrer Rechte wenden Sie sich bitte an:<br>
+            <!-- [ANPASSEN] Datenschutz-Kontaktadresse -->
+            E-Mail: <a href="mailto:[datenschutz@ihre-domain.de]">[datenschutz@ihre-domain.de]</a>
+        </p>
+
+        <div style="margin-top:2rem;">
+            <a th:href="@{/impressum}">→ Zum Impressum</a> |
+            <a th:href="@{/agb}">→ Zu den AGB</a>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verfügbarkeiten – Buchungssystem Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
+    <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
+
+    <div class="card">
+        <h2 th:text="'Verfügbarkeiten: ' + ${mitarbeiter.vorname} + ' ' + ${mitarbeiter.nachname}"></h2>
+
+        <!-- Bestehende Verfügbarkeiten -->
+        <table th:unless="${verfuegbarkeiten.empty}" class="table">
+            <thead>
+                <tr>
+                    <th>Wochentag</th>
+                    <th>Von</th>
+                    <th>Bis</th>
+                    <th>Aktion</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="v : ${verfuegbarkeiten}">
+                    <td th:switch="${v.wochentag}">
+                        <span th:case="1">Montag</span>
+                        <span th:case="2">Dienstag</span>
+                        <span th:case="3">Mittwoch</span>
+                        <span th:case="4">Donnerstag</span>
+                        <span th:case="5">Freitag</span>
+                        <span th:case="6">Samstag</span>
+                        <span th:case="7">Sonntag</span>
+                    </td>
+                    <td th:text="${v.startUhrzeit}"></td>
+                    <td th:text="${v.endUhrzeit}"></td>
+                    <td>
+                        <form th:action="@{/admin/mitarbeiter/{mid}/verfuegbarkeit/{vid}/loeschen(mid=${mitarbeiter.id},vid=${v.id})}"
+                              method="post"
+                              onsubmit="return confirm('Verfügbarkeit wirklich löschen?')">
+                            <button type="submit" class="btn-danger-sm">Löschen</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p th:if="${verfuegbarkeiten.empty}" class="text-muted">Keine Verfügbarkeiten eingetragen.</p>
+    </div>
+
+    <!-- Neue Verfügbarkeit hinzufügen -->
+    <div class="form-card">
+        <h2>Neue Verfügbarkeit hinzufügen</h2>
+
+        <form th:action="@{/admin/mitarbeiter/{id}/verfuegbarkeit/neu(id=${mitarbeiter.id})}" method="post">
+            <div class="form-group">
+                <label for="wochentag">Wochentag</label>
+                <select id="wochentag" name="wochentag" required>
+                    <option value="1">Montag</option>
+                    <option value="2">Dienstag</option>
+                    <option value="3">Mittwoch</option>
+                    <option value="4">Donnerstag</option>
+                    <option value="5">Freitag</option>
+                    <option value="6">Samstag</option>
+                    <option value="7">Sonntag</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="startUhrzeit">Von</label>
+                    <input type="time" id="startUhrzeit" name="startUhrzeit" required value="09:00">
+                </div>
+                <div class="form-group">
+                    <label for="endUhrzeit">Bis</label>
+                    <input type="time" id="endUhrzeit" name="endUhrzeit" required value="17:00">
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">Hinzufügen</button>
+        </form>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+</body>
+</html>

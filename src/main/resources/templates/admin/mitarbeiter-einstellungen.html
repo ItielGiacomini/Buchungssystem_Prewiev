@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Einstellungen: ' + ${mitarbeiter.vorname} + ' ' + ${mitarbeiter.nachname} + ' – Admin'">Mitarbeiter Einstellungen</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
+    <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
+
+    <div class="section-header" style="margin-bottom: 1.5rem;">
+        <h1 style="font-size: 1.5rem; margin: 0;" th:text="${mitarbeiter.vorname} + ' ' + ${mitarbeiter.nachname}"></h1>
+        <a th:href="@{/admin}" class="btn-secondary-dark">← Zurück zum Dashboard</a>
+    </div>
+
+    <!-- ── 1. Stammdaten ── -->
+    <div class="card">
+        <div class="section-header">
+            <h2>Stammdaten</h2>
+            <a th:href="@{/admin/mitarbeiter/{id}/bearbeiten(id=${mitarbeiter.id})}" class="btn-primary-sm">Bearbeiten</a>
+        </div>
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td style="color:#888;width:160px;">Name</td>
+                    <td th:text="${mitarbeiter.vorname} + ' ' + ${mitarbeiter.nachname}"></td>
+                </tr>
+                <tr>
+                    <td style="color:#888;">E-Mail</td>
+                    <td th:text="${mitarbeiter.email}"></td>
+                </tr>
+                <tr>
+                    <td style="color:#888;">Telefon</td>
+                    <td th:text="${mitarbeiter.telefon} ?: '–'"></td>
+                </tr>
+                <tr>
+                    <td style="color:#888;">Status</td>
+                    <td th:text="${mitarbeiter.aktiv} ? 'Aktiv' : 'Inaktiv'"></td>
+                </tr>
+                <tr>
+                    <td style="color:#888;">Beschäftigung</td>
+                    <td th:text="${mitarbeiter.beschaeftigung != null ? (mitarbeiter.beschaeftigung.name() == 'VOLLZEIT' ? 'Vollzeit' : 'Teilzeit') : '–'}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ── 2. Login-Account ── -->
+    <div class="card">
+        <div class="section-header">
+            <h2>Login-Account</h2>
+            <span th:if="${mitarbeiter.benutzerAccount != null}" style="color:#27ae60;font-weight:600;">✓ Konto aktiv</span>
+            <span th:if="${mitarbeiter.benutzerAccount == null}" style="color:#999;">✗ Kein Konto</span>
+        </div>
+
+        <!-- Konto existiert -->
+        <div th:if="${mitarbeiter.benutzerAccount != null}">
+            <p style="margin-bottom: 1rem;">
+                Login-E-Mail: <strong th:text="${mitarbeiter.benutzerAccount.email}"></strong>
+            </p>
+            <form th:action="@{/admin/mitarbeiter/{id}/account-loeschen(id=${mitarbeiter.id})}" method="post">
+                <button type="submit" class="btn-danger-sm"
+                        data-confirm="Login-Konto wirklich löschen? Der Mitarbeiter kann sich danach nicht mehr einloggen.">
+                    Konto löschen
+                </button>
+            </form>
+        </div>
+
+        <!-- Konto anlegen -->
+        <form th:if="${mitarbeiter.benutzerAccount == null}"
+              th:action="@{/admin/mitarbeiter/{id}/account-anlegen(id=${mitarbeiter.id})}" method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="email">Login-E-Mail</label>
+                    <input type="email" id="email" name="email" required
+                           th:value="${mitarbeiter.email}" placeholder="email@beispiel.de">
+                </div>
+                <div class="form-group">
+                    <label for="passwort">Passwort (mind. 8 Zeichen)</label>
+                    <input type="password" id="passwort" name="passwort" required minlength="8"
+                           placeholder="Temporäres Passwort">
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">Account erstellen</button>
+        </form>
+    </div>
+
+    <!-- ── 3. Verfügbarkeiten ── -->
+    <div class="card">
+        <div class="section-header">
+            <h2>Verfügbarkeiten</h2>
+        </div>
+
+        <div class="table-scroll">
+        <table th:unless="${verfuegbarkeiten.empty}" class="table">
+            <thead>
+                <tr>
+                    <th>Wochentag</th>
+                    <th>Von</th>
+                    <th>Bis</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="v : ${verfuegbarkeiten}">
+                    <td th:switch="${v.wochentag}">
+                        <span th:case="1">Montag</span>
+                        <span th:case="2">Dienstag</span>
+                        <span th:case="3">Mittwoch</span>
+                        <span th:case="4">Donnerstag</span>
+                        <span th:case="5">Freitag</span>
+                        <span th:case="6">Samstag</span>
+                        <span th:case="7">Sonntag</span>
+                    </td>
+                    <td th:text="${v.startUhrzeit}"></td>
+                    <td th:text="${v.endUhrzeit}"></td>
+                    <td>
+                        <form th:action="@{/admin/mitarbeiter/{mid}/verfuegbarkeit/{vid}/loeschen(mid=${mitarbeiter.id},vid=${v.id})}"
+                              method="post">
+                            <button type="submit" class="btn-danger-sm"
+                                    data-confirm="Verfügbarkeit wirklich löschen?">Löschen</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+        <p th:if="${verfuegbarkeiten.empty}" class="text-muted" style="margin-bottom: 1rem;">Keine Verfügbarkeiten eingetragen.</p>
+
+        <!-- Neue Verfügbarkeit hinzufügen -->
+        <h3 style="margin: 1.2rem 0 0.8rem;">Neue Verfügbarkeit</h3>
+        <form th:action="@{/admin/mitarbeiter/{id}/verfuegbarkeit/neu(id=${mitarbeiter.id})}" method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="wochentag">Wochentag</label>
+                    <select id="wochentag" name="wochentag" required>
+                        <option value="1">Montag</option>
+                        <option value="2">Dienstag</option>
+                        <option value="3">Mittwoch</option>
+                        <option value="4">Donnerstag</option>
+                        <option value="5">Freitag</option>
+                        <option value="6">Samstag</option>
+                        <option value="7">Sonntag</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="verfVon">Von</label>
+                    <input type="time" id="verfVon" name="startUhrzeit" required value="09:00">
+                </div>
+                <div class="form-group">
+                    <label for="verfBis">Bis</label>
+                    <input type="time" id="verfBis" name="endUhrzeit" required value="17:00">
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">Hinzufügen</button>
+        </form>
+    </div>
+
+    <!-- ── 4. Zeiterfassung ── -->
+    <div class="card">
+        <div class="section-header">
+            <h2>Zeiterfassung</h2>
+        </div>
+        <p th:if="${eintraege.empty}" class="text-muted">Keine Zeiteinträge vorhanden.</p>
+        <div class="table-scroll">
+        <table th:unless="${eintraege.empty}" class="table">
+            <thead>
+                <tr>
+                    <th>Datum</th>
+                    <th>Von</th>
+                    <th>Bis</th>
+                    <th>Pause</th>
+                    <th>Netto</th>
+                    <th>Notiz</th>
+                    <th>Art</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="e : ${eintraege}">
+                    <td th:text="${#temporals.format(e.datum, 'dd.MM.yyyy')}"></td>
+                    <td th:text="${e.startUhrzeit}"></td>
+                    <td>
+                        <span th:if="${e.endUhrzeit != null}" th:text="${e.endUhrzeit}"></span>
+                        <span th:if="${e.endUhrzeit == null}" style="color:#27ae60;font-weight:600;">läuft</span>
+                    </td>
+                    <td th:text="${e.pauseMinuten} + ' Min.'"></td>
+                    <td class="netto-stunden" th:text="${e.nettoFormatiert}"></td>
+                    <td th:text="${e.notiz} ?: '–'"></td>
+                    <td>
+                        <span th:if="${e.manuellBearbeitet}" class="manuell-badge">manuell</span>
+                        <span th:unless="${e.manuellBearbeitet}" style="font-size:0.75rem;color:#999;">Stempel</span>
+                    </td>
+                    <td style="white-space:nowrap;">
+                        <div style="display:flex;gap:4px;">
+                            <a th:href="@{'/admin/zeiterfassung/' + ${e.id} + '/bearbeiten'(mitarbeiterId=${mitarbeiter.id})}"
+                               class="btn-primary-sm">Bearbeiten</a>
+                            <form th:action="@{'/admin/zeiterfassung/' + ${e.id} + '/loeschen'}" method="post">
+                                <input type="hidden" name="mitarbeiterId" th:value="${mitarbeiter.id}">
+                                <button type="submit" class="btn-danger-sm"
+                                        data-confirm="Eintrag wirklich löschen?">Löschen</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+    </div>
+
+    <!-- ── 5. Gefahrenzone ── -->
+    <div class="card" style="border: 1px solid #e74c3c;">
+        <div class="section-header">
+            <h2 style="color: #e74c3c;">Gefahrenzone</h2>
+        </div>
+
+        <!-- Aktiv → Deaktivieren -->
+        <form th:if="${mitarbeiter.aktiv}"
+              th:action="@{/admin/mitarbeiter/{id}/deaktivieren(id=${mitarbeiter.id})}" method="post">
+            <p style="color:#666;margin-bottom:1rem;">
+                Deaktivierte Mitarbeiter können nicht mehr für neue Buchungen ausgewählt werden.
+                Zur Bestätigung bitte den Admin-PIN eingeben.
+            </p>
+            <div style="display:flex;gap:0.8rem;align-items:flex-end;flex-wrap:wrap;">
+                <div class="form-group" style="margin:0;">
+                    <label for="pinDeakt" style="font-size:0.85rem;">Admin-PIN</label>
+                    <input type="password" id="pinDeakt" name="pin" required
+                           placeholder="••••" style="width:110px;">
+                </div>
+                <button type="submit" class="btn-danger-sm" style="padding:0.5rem 1rem;">
+                    Mitarbeiter deaktivieren
+                </button>
+            </div>
+        </form>
+
+        <!-- Inaktiv → Aktivieren -->
+        <form th:unless="${mitarbeiter.aktiv}"
+              th:action="@{/admin/mitarbeiter/{id}/aktivieren(id=${mitarbeiter.id})}" method="post">
+            <p style="color:#666;margin-bottom:1rem;">
+                Dieser Mitarbeiter ist derzeit <strong>inaktiv</strong>.
+                Zur Reaktivierung bitte den Admin-PIN eingeben.
+            </p>
+            <div style="display:flex;gap:0.8rem;align-items:flex-end;flex-wrap:wrap;">
+                <div class="form-group" style="margin:0;">
+                    <label for="pinAkt" style="font-size:0.85rem;">Admin-PIN</label>
+                    <input type="password" id="pinAkt" name="pin" required
+                           placeholder="••••" style="width:110px;">
+                </div>
+                <button type="submit" class="btn-primary" style="padding:0.5rem 1rem;background:#27ae60;">
+                    Mitarbeiter aktivieren
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+<script th:src="@{/js/confirm.js}" defer></script>
+</body>
+</html>

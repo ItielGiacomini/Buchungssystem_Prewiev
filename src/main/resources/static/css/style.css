@@ -1,0 +1,1164 @@
+/* ============================================================
+   Buchungssystem – style.css
+   ============================================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f7fa;
+    color: #333;
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.nav-wrapper { display: contents; }
+
+/* --- Top Bar --- */
+.top-bar {
+    background-color: #2c3e50;
+    padding: 0.85rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 200;
+}
+
+.nav-brand {
+    color: white;
+    font-size: 1.2rem;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+/* --- Hamburger Button --- */
+.nav-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.bar {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: white;
+    border-radius: 2px;
+    transition: background 0.2s;
+}
+
+.nav-toggle:hover .bar { background: #bdc3c7; }
+
+/* --- Overlay --- */
+.nav-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 300;
+}
+
+.nav-overlay.active { display: block; }
+
+/* --- Side Navigation Panel --- */
+.side-nav {
+    position: fixed;
+    top: 0;
+    right: -20vw;
+    width: max(10vw, 220px);
+    height: 100%;
+    background: #2c3e50;
+    z-index: 400;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -4px 0 24px rgba(0,0,0,0.3);
+    transition: right 0.28s ease;
+}
+
+.side-nav.open { right: 0; }
+
+.side-nav-header {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid #34495e;
+}
+
+.nav-close {
+    background: none;
+    border: none;
+    color: #ecf0f1;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    transition: background 0.2s;
+    line-height: 1;
+}
+
+.nav-close:hover { background: #34495e; }
+
+.side-nav-links {
+    list-style: none;
+    flex: 1;
+    padding: 0.4rem 0;
+    overflow-y: auto;
+}
+
+.side-nav-links li a,
+.side-nav-links li button {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.4rem;
+    color: #ecf0f1;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+    background: none;
+    border: none;
+    width: 100%;
+    cursor: pointer;
+    text-align: left;
+}
+
+.side-nav-links li a:hover,
+.side-nav-links li button:hover { background: #34495e; }
+
+.side-nav-links li.nav-divider {
+    border-top: 1px solid #34495e;
+    margin: 0.4rem 1.4rem;
+}
+
+/* --- Container --- */
+.container {
+    max-width: 1100px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+    flex: 1;
+}
+
+/* --- Footer --- */
+.footer {
+    background-color: #2c3e50;
+    color: #bdc3c7;
+    text-align: center;
+    padding: 1rem 2rem;
+    font-size: 0.85rem;
+    margin-top: auto;
+}
+
+.footer a {
+    color: #bdc3c7;
+    text-decoration: none;
+    margin: 0 0.4rem;
+    transition: color 0.2s;
+}
+
+.footer a:hover { color: white; }
+
+/* --- Karten --- */
+.card {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+.card h2 {
+    margin-bottom: 1rem;
+    color: #2c3e50;
+    font-size: 1.2rem;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 0.5rem;
+}
+
+/* --- Hero --- */
+.hero {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: linear-gradient(135deg, #2c3e50, #3498db);
+    color: white;
+    border-radius: 12px;
+    margin-bottom: 3rem;
+}
+
+.hero h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.hero p {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+}
+
+.hero a {
+    margin: 0 0.5rem;
+}
+
+/* --- Features --- */
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.feature-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+.feature-icon {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.feature-card h3 {
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+}
+
+/* --- Formular --- */
+.form-card {
+    background: white;
+    border-radius: 8px;
+    padding: 2rem;
+    max-width: 600px;
+    margin: 0 auto;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+.form-card h2 {
+    margin-bottom: 1.5rem;
+    color: #2c3e50;
+    text-align: center;
+}
+
+.form-group {
+    margin-bottom: 1.2rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+    background-color: #fafafa;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #3498db;
+    background-color: white;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.form-footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    color: #666;
+}
+
+.form-footer a {
+    color: #3498db;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/* --- Buttons --- */
+.btn-primary {
+    background-color: #3498db;
+    color: white;
+    padding: 0.7rem 1.5rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s;
+}
+
+.btn-primary:hover { background-color: #2980b9; }
+
+.btn-secondary {
+    background-color: transparent;
+    color: white;
+    padding: 0.7rem 1.5rem;
+    border: 2px solid white;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s;
+}
+
+.btn-secondary:hover { background-color: rgba(255,255,255,0.1); }
+
+.btn-block {
+    width: 100%;
+    text-align: center;
+}
+
+.btn-secondary-dark {
+    background-color: transparent;
+    color: #2c3e50;
+    padding: 0.7rem 1.5rem;
+    border: 2px solid #2c3e50;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s;
+}
+.btn-secondary-dark:hover {
+    background-color: #2c3e50;
+    color: white;
+}
+
+.btn-logout {
+    background: transparent;
+    color: #ecf0f1;
+    border: 1px solid #ecf0f1;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+}
+
+.btn-logout:hover { background-color: #e74c3c; border-color: #e74c3c; }
+
+.btn-danger-sm {
+    background-color: #e74c3c;
+    color: white;
+    padding: 0.3rem 0.7rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: background 0.2s;
+}
+
+.btn-danger-sm:hover { background-color: #c0392b; }
+
+.btn-primary-sm {
+    background-color: #3498db;
+    color: white;
+    padding: 0.3rem 0.7rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: background 0.2s;
+}
+
+.btn-primary-sm:hover { background-color: #2980b9; }
+
+/* --- Tabelle --- */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.table th {
+    background-color: #f8f9fa;
+    padding: 0.8rem 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: #555;
+    border-bottom: 2px solid #eee;
+}
+
+.table td {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid #eee;
+    vertical-align: middle;
+}
+
+.table tr:hover { background-color: #f8f9fa; }
+
+/* --- Detail Tabelle --- */
+.detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+}
+
+.detail-table tr {
+    border-bottom: 1px solid #eee;
+}
+
+.detail-table td {
+    padding: 0.8rem 1rem;
+    vertical-align: top;
+}
+
+.detail-label {
+    font-weight: 600;
+    color: #555;
+    width: 180px;
+}
+
+/* --- Badges --- */
+.badge {
+    padding: 0.3rem 0.7rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.badge-green { background-color: #d4edda; color: #155724; }
+.badge-yellow { background-color: #fff3cd; color: #856404; }
+.badge-red { background-color: #f8d7da; color: #721c24; }
+
+/* --- Alerts --- */
+.alert {
+    padding: 1rem 1.2rem;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+}
+
+.alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.alert-error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+/* --- Error Messages --- */
+.error-page {
+    text-align: center;
+    padding: 5rem 2rem;
+}
+
+.error-code {
+    font-size: 8rem;
+    font-weight: bold;
+    color: #e74c3c;
+    line-height: 1;
+    margin-bottom: 1rem;
+}
+
+.error-page h2 {
+    font-size: 2rem;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+}
+
+.error-page p {
+    color: #666;
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+}
+/* --- Dashboard Header --- */
+.dashboard-header {
+    margin-bottom: 2rem;
+}
+
+.dashboard-header h1 {
+    font-size: 1.8rem;
+    color: #2c3e50;
+}
+
+.dashboard-header p {
+    color: #666;
+}
+
+/* --- Sonstige --- */
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: #666;
+}
+
+.empty-state p { margin-bottom: 1rem; }
+
+.text-muted { color: #999; font-size: 0.9rem; }
+
+/* --- Statistiken --- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border-left: 4px solid #3498db;
+}
+
+.stat-card.stat-yellow { border-left-color: #f39c12; }
+.stat-card.stat-green { border-left-color: #27ae60; }
+.stat-card.stat-red { border-left-color: #e74c3c; }
+.stat-card.stat-blue { border-left-color: #3498db; }
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: #888;
+    margin-top: 0.5rem;
+}
+
+/* ============================================================
+   Buchungsformular – Neu
+   ============================================================ */
+
+.buchung-titel { margin-bottom: 1.2rem; color: #2c3e50; font-size: 1.6rem; }
+.buchung-section { margin-bottom: 1.5rem; }
+.buchung-section h3 { color: #2c3e50; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #eee; font-size: 1.05rem; }
+.buchung-hint { color: #888; font-size: 0.85rem; margin-bottom: 0.8rem; }
+.btn-lg { padding: 0.9rem 2rem; font-size: 1rem; margin-top: 1rem; }
+
+/* Layout: DL oben (volle Breite), MA + Kalender darunter */
+.buchung-layout {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    grid-template-rows: auto 1fr;
+    gap: 1.2rem;
+    align-items: start;
+    margin-bottom: 1.5rem;
+}
+.buchung-col {
+    margin-bottom: 0;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 1.2rem;
+}
+/* Dienstleistung – volle Breite oben */
+.buchung-col-dl {
+    grid-column: 1 / -1;
+    overflow-x: auto;
+}
+/* Mitarbeiter – links unten, scrollbar */
+.buchung-col-ma {
+    overflow-y: auto;
+    max-height: 75vh;
+}
+/* Kalender – rechts unten, groß */
+.buchung-col-kalender {
+    min-height: 75vh;
+}
+.buchung-col-kalender .kalender-wrapper {
+    min-height: 68vh;
+}
+.kalender-placeholder {
+    min-height: 60vh;
+}
+
+@media (max-width: 860px) {
+    .buchung-layout { grid-template-columns: 1fr; }
+    .buchung-col-dl { grid-column: 1; }
+    .dl-grid { flex-wrap: wrap; }
+    .dl-card { flex: 0 0 140px; }
+    .buchung-col-ma { max-height: none; }
+    .buchung-col-kalender { min-height: auto; }
+    .buchung-col-kalender .kalender-wrapper { min-height: auto; }
+    .kalender-placeholder { min-height: auto; }
+}
+
+/* --- Dienstleistungs-Karten --- */
+.dl-grid { display: flex; flex-wrap: nowrap; gap: 1rem; overflow-x: auto; padding-bottom: 0.3rem; }
+.dl-card {
+    background: white; border: 2px solid #eee; border-radius: 10px;
+    padding: 1.2rem; text-align: center; cursor: pointer;
+    transition: all 0.2s; user-select: none;
+    flex: 0 0 150px;
+}
+.dl-card:hover { border-color: #3498db; box-shadow: 0 0 14px rgba(52,152,219,0.3); transform: translateY(-2px); }
+.dl-card.selected { border-color: #3498db; background: #ebf5fb; box-shadow: 0 0 18px rgba(52,152,219,0.5); }
+.dl-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+.dl-name { font-weight: 600; color: #2c3e50; margin-bottom: 0.3rem; font-size: 0.95rem; }
+.dl-info { font-size: 0.78rem; color: #888; }
+
+/* --- Mitarbeiter-Karten --- */
+.ma-grid { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+.ma-card {
+    background: white; border: 2px solid #eee; border-radius: 10px;
+    padding: 0.8rem 1.2rem; cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 0.7rem; user-select: none;
+}
+.ma-card:hover { border-color: #3498db; box-shadow: 0 0 14px rgba(52,152,219,0.3); transform: translateY(-2px); }
+.ma-card.selected { border-color: #27ae60; background: #eafaf1; box-shadow: 0 0 18px rgba(39,174,96,0.45); }
+.ma-card.ausgeblendet { display: none; }
+.ma-avatar {
+    width: 38px; height: 38px; border-radius: 50%; background: #2c3e50;
+    color: white; display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 0.85rem; flex-shrink: 0;
+}
+.ma-name { font-size: 0.9rem; color: #333; }
+
+/* --- Kalender --- */
+.kalender-wrapper {
+    background: #faf8f0; border: 1px solid #d4c9a8;
+    border-radius: 14px; padding: 1.5rem; width: 100%;
+}
+.kalender-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; }
+.kalender-nav button {
+    background: none; border: 1px solid #ccc; border-radius: 8px;
+    padding: 0.4rem 1.1rem; cursor: pointer; font-size: 1.3rem; color: #555;
+    transition: background 0.2s, transform 0.15s;
+}
+.kalender-nav button:hover { background: #e8e0cc; transform: scale(1.1); }
+#kalenderMonatLabel { font-size: 1.15rem; font-weight: 700; color: #4a3728; letter-spacing: 0.02em; }
+.kalender-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.kalender-wochentag {
+    text-align: center; font-size: 0.75rem; font-weight: 700;
+    color: #999; padding: 0.4rem 0; letter-spacing: 0.05em;
+}
+
+/* Basis aller Tage */
+.kalender-tag {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    border-radius: 8px; font-size: 0.9rem; font-weight: 600;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    position: relative; border: 2px solid transparent; cursor: default;
+}
+
+/* Leere Platzhalter */
+.kalender-tag.kalender-leer { background: transparent; }
+
+/* Vergangene Tage – stark zurückgedrängt */
+.kalender-tag.tag-vergangen {
+    background: #f0ede4; color: #ccc; border-color: #e8e4d8;
+    opacity: 0.4; transform: scale(0.88);
+}
+
+/* Tage ohne Angebot – leicht zurückgedrängt */
+.kalender-tag.tag-kein-angebot {
+    background: #eeeeee; color: #ccc; border-color: #e0e0e0;
+    opacity: 0.55; transform: scale(0.92);
+}
+
+/* Ausgebucht – sichtbar rot, aber zurückgedrängt */
+.kalender-tag.tag-rot {
+    background: #fde8e8; color: #c0392b; border-color: #f5a5a5;
+    opacity: 0.7; transform: scale(0.93); cursor: not-allowed;
+}
+
+/* Wenige freie Slots – neutral groß */
+.kalender-tag.tag-gruen-hell {
+    background: #c8f0da; color: #1a6640; border-color: #85d9aa;
+    cursor: pointer;
+}
+.kalender-tag.tag-gruen-hell:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 16px rgba(39,174,96,0.3);
+    border-color: #27ae60;
+    z-index: 1;
+}
+
+/* Viele freie Slots – prominent, groß, leuchtet */
+.kalender-tag.tag-gruen-kraeftig {
+    background: #27ae60; color: white; border-color: #1e8449;
+    transform: scale(1.04);
+    box-shadow: 0 2px 8px rgba(39,174,96,0.25);
+    cursor: pointer;
+}
+.kalender-tag.tag-gruen-kraeftig:hover {
+    transform: scale(1.13);
+    box-shadow: 0 6px 22px rgba(39,174,96,0.5);
+    z-index: 1;
+}
+
+/* Gewählt – blau, pulsiert */
+.kalender-tag.tag-gewaehlt {
+    background: #2980b9 !important; color: white !important;
+    border-color: #1a6fa3 !important; transform: scale(1.06) !important;
+    box-shadow: 0 4px 18px rgba(52,152,219,0.45) !important;
+    animation: pulsBlau 0.55s ease;
+}
+
+/* Tooltip */
+.kalender-tag .tooltip {
+    display: none; position: absolute; bottom: 115%; left: 50%; transform: translateX(-50%);
+    background: #222; color: white; font-size: 0.7rem; padding: 0.25rem 0.6rem;
+    border-radius: 5px; white-space: nowrap; z-index: 20; pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.kalender-tag:hover .tooltip { display: block; }
+
+@keyframes pulsBlau {
+    0%   { box-shadow: 0 0 0 0 rgba(52,152,219,0.7); }
+    70%  { box-shadow: 0 0 0 12px rgba(52,152,219,0); }
+    100% { box-shadow: 0 0 0 0 rgba(52,152,219,0); }
+}
+
+.kalender-loading { text-align: center; color: #888; font-size: 0.9rem; padding: 2rem; }
+.kalender-placeholder {
+    text-align: center; padding: 3rem 1rem; color: #aaa;
+    font-size: 0.95rem; display: flex; flex-direction: column; align-items: center; gap: 0.8rem;
+}
+.kalender-placeholder svg { opacity: 0.3; }
+html.dark .kalender-placeholder { color: #555; }
+
+/* --- Zeitslot Popup --- */
+.zeitslot-popup {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 500; display: flex; align-items: center; justify-content: center;
+}
+.zeitslot-popup-inner {
+    background: white; border-radius: 12px; padding: 1.5rem;
+    max-width: 480px; width: 92%; max-height: 80vh; overflow-y: auto;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.25);
+}
+.zeitslot-popup-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;
+}
+.zeitslot-popup-header span { font-weight: 600; color: #2c3e50; font-size: 1rem; }
+.zeitslot-close-btn {
+    background: none; border: none; font-size: 1.1rem; cursor: pointer;
+    color: #888; padding: 0.2rem 0.5rem; border-radius: 4px; transition: background 0.2s;
+}
+.zeitslot-close-btn:hover { background: #eee; }
+.zeitslot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
+.slot-btn {
+    padding: 0.55rem; border: 2px solid #eee; border-radius: 6px;
+    background: #f9f9f9; cursor: pointer; font-size: 0.82rem;
+    font-weight: 500; transition: all 0.15s; text-align: center;
+}
+.slot-btn.verfuegbar { border-color: #27ae60; background: #eafaf1; color: #1e8449; }
+.slot-btn.verfuegbar:hover { background: #27ae60; color: white; }
+.slot-btn.gewaehlt { border-color: #3498db; background: #3498db; color: white; }
+.slot-btn.besetzt { opacity: 0.3; cursor: not-allowed; }
+.zeitslot-loading { text-align: center; color: #888; padding: 1.5rem; }
+
+/* --- Termine Übersicht --- */
+.termine-uebersicht {
+    background: #eaf5ff; border: 1px solid #aed6f1;
+    border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 1.5rem;
+}
+.termine-uebersicht h4 { margin: 0 0 0.6rem; color: #2980b9; font-size: 0.95rem; }
+.termine-uebersicht ul { list-style: none; margin: 0; padding: 0; }
+.termine-uebersicht li {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.3rem 0; border-bottom: 1px solid #bee3f8; font-size: 0.88rem;
+}
+.termine-uebersicht li:last-child { border: none; }
+.termin-entfernen {
+    background: none; border: none; color: #e74c3c;
+    cursor: pointer; font-size: 0.8rem; padding: 0.1rem 0.4rem;
+}
+.termin-entfernen:hover { text-decoration: underline; }
+
+/* --- Buchungs-Modal --- */
+.buchung-modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    z-index: 600; display: flex; align-items: center; justify-content: center;
+}
+.buchung-modal {
+    background: white; border-radius: 12px; padding: 2rem;
+    max-width: 680px; width: 95%; max-height: 88vh; overflow-y: auto;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+}
+.buchung-modal h3 { margin: 0 0 1.5rem; color: #2c3e50; }
+.buchung-modal-actions { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem; }
+#buchungFortschritt { text-align: center; color: #3498db; padding: 0.8rem; font-size: 0.9rem; }
+
+/* --- Responsive --- */
+@media (max-width: 600px) {
+    .dl-grid { grid-template-columns: repeat(2, 1fr); }
+    .zeitslot-grid { grid-template-columns: repeat(3, 1fr); }
+    .kalender-wrapper { padding: 0.7rem; }
+    .buchung-modal-actions { flex-direction: column; }
+}
+
+/* =========================================================
+   DARK MODE
+   ========================================================= */
+
+/* Dark Mode Toggle – unten im Side-Nav */
+.side-nav-footer {
+    padding: 1rem 1.2rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    margin-top: auto;
+}
+.dark-toggle {
+    background: none; border: none; cursor: pointer;
+    color: #ecf0f1; padding: 0.5rem 0.7rem;
+    display: flex; align-items: center; gap: 0.6rem;
+    border-radius: 8px; transition: background 0.2s;
+    width: 100%; text-align: left;
+}
+.dark-toggle:hover { background: rgba(255,255,255,0.12); }
+.dark-toggle-label { font-size: 0.88rem; }
+.icon-sun  { display: none; }
+.icon-moon { display: block; }
+html.dark .icon-sun  { display: block; }
+html.dark .icon-moon { display: none; }
+
+/* Basis */
+html.dark body { background-color: #121212; color: #e0e0e0; }
+html.dark h1, html.dark h2, html.dark h3, html.dark h4 { color: #e8e8e8; }
+html.dark p { color: #ccc; }
+html.dark label { color: #ccc; }
+html.dark small { color: #888; }
+html.dark a { color: #7ec8f0; }
+
+/* Cards & Surfaces */
+html.dark .card {
+    background: #1e1e1e;
+    border-color: #333;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+}
+html.dark .card-title { color: #e0e0e0; }
+html.dark .card-body  { color: #bbb; }
+html.dark .form-card {
+    background: #1e1e1e;
+    border: 1px solid #333;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.4);
+}
+html.dark .form-card h2 { color: #e8e8e8; }
+
+/* Formulare */
+html.dark input,
+html.dark textarea,
+html.dark select,
+html.dark .form-group input,
+html.dark .form-group textarea,
+html.dark .form-group select {
+    background: #2d2d2d;
+    color: #e0e0e0;
+    border-color: #444;
+}
+html.dark input:focus,
+html.dark textarea:focus,
+html.dark select:focus,
+html.dark .form-group input:focus,
+html.dark .form-group textarea:focus,
+html.dark .form-group select:focus {
+    background: #2d2d2d;
+    border-color: #5a8fb5;
+    box-shadow: 0 0 0 2px rgba(52,152,219,0.15);
+}
+html.dark input[disabled] {
+    background: #252525;
+    color: #666;
+}
+
+/* Tabellen */
+html.dark .table th {
+    background: #2a2a2a;
+    color: #ccc;
+    border-bottom-color: #444;
+}
+html.dark .table td {
+    border-bottom-color: #333;
+    color: #ddd;
+}
+html.dark .table tr:hover td { background: #252525; }
+
+/* Status-Badges */
+html.dark .badge-bestaetigt  { background: #1a3a2a; color: #6fcf97; }
+html.dark .badge-ausstehend  { background: #3a3a1a; color: #f2c94c; }
+html.dark .badge-storniert   { background: #3a1a1a; color: #eb5757; }
+
+/* Alerts */
+html.dark .alert-success { background: #1a3a2a; color: #6fcf97; border-color: #27ae60; }
+html.dark .alert-error   { background: #3a1a1a; color: #eb5757; border-color: #c0392b; }
+
+/* Buchungsformular – DL-Cards */
+html.dark .dl-card {
+    background: #1e1e1e;
+    border-color: #333;
+    color: #e0e0e0;
+}
+html.dark .dl-card:hover { border-color: #3498db; background: #1a2535; }
+html.dark .dl-card.selected { background: #1a2d40; border-color: #3498db; }
+html.dark .dl-name { color: #e0e0e0; }
+html.dark .dl-info  { color: #9ca3af; }
+
+/* Buchungsformular – MA-Cards */
+html.dark .ma-card {
+    background: #1e1e1e;
+    border-color: #333;
+}
+html.dark .ma-card:hover { border-color: #3498db; box-shadow: 0 0 14px rgba(52,152,219,0.25); transform: translateY(-2px); }
+html.dark .ma-card.selected { background: #1a2d40; border-color: #27ae60; box-shadow: 0 0 16px rgba(39,174,96,0.3); }
+html.dark .ma-name   { color: #ddd; }
+html.dark .ma-avatar { background: #2c6591; }
+
+/* Buchungsformular – Abschnitte */
+html.dark .buchung-section { background: #1a1a1a; border-color: #333; }
+html.dark .buchung-col { background: #1e1e1e; border-color: #2d2d2d; }
+html.dark .buchung-section h3 { color: #e0e0e0; border-bottom-color: #333; }
+html.dark .buchung-hint { color: #9ca3af; }
+
+/* Kalender */
+html.dark .kalender-wrapper { background: #1a1a1a; border-color: #333; }
+html.dark #kalenderMonatLabel { color: #ddd; }
+html.dark .kalender-nav button { border-color: #444; color: #bbb; }
+html.dark .kalender-nav button:hover { background: #2d2d2d; }
+html.dark .kalender-wochentag { color: #555; }
+html.dark .kalender-tag.tag-vergangen { background: #1e1e1e; color: #3a3a3a; border-color: transparent; }
+html.dark .kalender-tag.tag-kein-angebot { background: #1e1e1e; color: #3a3a3a; border-color: transparent; }
+html.dark .kalender-tag.tag-rot { background: #2d1515; color: #c0392b; border-color: #5a2020; }
+html.dark .kalender-tag.tag-gruen-hell { background: #163825; color: #6fcf97; border-color: #1e6b3a; }
+html.dark .kalender-tag.tag-gruen-kraeftig { background: #1e8449; color: white; border-color: #27ae60; box-shadow: 0 2px 8px rgba(39,174,96,0.3); }
+
+/* Zeitslot-Popup */
+html.dark .zeitslot-popup { background: rgba(0,0,0,0.7); }
+html.dark .zeitslot-popup-inner { background: #1e1e1e; border-color: #333; }
+html.dark .zeitslot-popup-header { border-bottom-color: #333; color: #e0e0e0; }
+html.dark .zeitslot-close-btn { color: #aaa; }
+html.dark .zeitslot-close-btn:hover { background: #2d2d2d; color: white; }
+html.dark .zeitslot-loading { color: #888; }
+html.dark .slot-btn {
+    background: #252525;
+    border-color: #3a3a3a;
+    color: #ddd;
+}
+html.dark .slot-btn.verfuegbar:hover { background: #1a2d40; border-color: #3498db; }
+html.dark .slot-btn.besetzt { background: #1e1414; color: #555; border-color: #2d1a1a; }
+html.dark .slot-btn.gewaehlt { background: #1a3a5c; border-color: #3498db; color: #7ec8f0; }
+
+/* Buchungs-Modal */
+html.dark .buchung-modal-overlay { background: rgba(0,0,0,0.75); }
+html.dark .buchung-modal { background: #1e1e1e; color: #e0e0e0; }
+html.dark .buchung-modal h3 { color: #e8e8e8; }
+html.dark #buchungFehler { background: #3a1a1a; color: #eb5757; border-color: #c0392b; }
+
+/* Termin-Übersicht */
+html.dark .termine-uebersicht { background: #1e1e1e; border-color: #333; }
+html.dark .termine-uebersicht h4 { color: #ddd; }
+html.dark .termin-item { border-bottom-color: #2d2d2d; color: #ddd; }
+html.dark .termin-remove { color: #666; }
+html.dark .termin-remove:hover { color: #eb5757; }
+
+/* Notizen-Textarea */
+html.dark #notizen {
+    background: #2d2d2d;
+    color: #e0e0e0;
+    border-color: #444;
+}
+
+/* Hero-Bereich (Index) – Gradient bleibt, Untertitel heller */
+html.dark .hero-subtitle { color: rgba(255,255,255,0.9); }
+
+/* Buchung-Detail Log */
+html.dark .buchung-log-item { border-color: #333; color: #bbb; }
+
+/* Buttons – sekundär anpassen */
+html.dark .btn-secondary-dark {
+    background: #2d2d2d;
+    color: #e0e0e0;
+    border-color: #444;
+}
+html.dark .btn-secondary-dark:hover { background: #3a3a3a; }
+
+/* ============================================================
+   Stat-Boxes (Zeiterfassung, Mitarbeiterbereich)
+   ============================================================ */
+.stat-box {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    padding: 0.9rem 1.4rem;
+    text-align: center;
+    min-width: 130px;
+}
+.stat-box .stat-label { font-size: 0.78rem; color: #6c757d; margin-bottom: 0.2rem; }
+.stat-box .stat-value { font-size: 1.4rem; font-weight: 700; color: #2c3e50; }
+
+html.dark .stat-box { background: #1e1e1e; border-color: #333; }
+html.dark .stat-box .stat-label { color: #888; }
+html.dark .stat-box .stat-value { color: #e0e0e0; }
+
+/* ============================================================
+   Filter-Tabs (Buchungen, Zeiterfassung)
+   ============================================================ */
+.filter-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.filter-tab {
+    padding: 0.35rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    text-decoration: none;
+    background: #f0f0f0;
+    color: #555;
+    transition: background 0.2s, color 0.2s;
+    cursor: pointer;
+    border: none;
+}
+.filter-tab:hover { background: #ddd; color: #333; }
+.filter-tab.aktiv { background: #3498db; color: #fff; }
+.filter-tab.aktiv:hover { background: #2980b9; }
+
+html.dark .filter-tab { background: #2d2d2d; color: #ccc; }
+html.dark .filter-tab:hover { background: #3a3a3a; }
+html.dark .filter-tab.aktiv { background: #2c6591; color: #e0e0e0; }
+
+/* ============================================================
+   Scrollbare Tabellen (Mobile)
+   ============================================================ */
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* ============================================================
+   Sections-Header (konsistente Abschnittstitel)
+   ============================================================ */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.section-header h2 { margin: 0; color: #2c3e50; }
+
+html.dark .section-header h2 { color: #e0e0e0; }
+
+/* ============================================================
+   Suchfeld + Filter-Zeile (Admin)
+   ============================================================ */
+.filter-bar {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+.filter-bar input[type="search"],
+.filter-bar input[type="text"] {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    min-width: 200px;
+    background: #fafafa;
+}
+.filter-bar input:focus { outline: none; border-color: #3498db; background: white; }
+
+html.dark .filter-bar input { background: #2d2d2d; border-color: #444; color: #e0e0e0; }
+html.dark .filter-bar input:focus { border-color: #5a8fb5; background: #2d2d2d; }
+
+/* ============================================================
+   Status-Badge (einheitlich)
+   ============================================================ */
+.status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+.status-badge.status-ausstehend { background: #fff3cd; color: #856404; }
+.status-badge.status-bestaetigt { background: #d4edda; color: #155724; }
+.status-badge.status-abgeschlossen { background: #e2e3e5; color: #383d41; }
+.status-badge.status-storniert { background: #f8d7da; color: #721c24; }
+
+html.dark .status-badge.status-ausstehend  { background: #3a3a1a; color: #f2c94c; }
+html.dark .status-badge.status-bestaetigt  { background: #1a3a2a; color: #6fcf97; }
+html.dark .status-badge.status-abgeschlossen { background: #2a2a2a; color: #aaa; }
+html.dark .status-badge.status-storniert   { background: #3a1a1a; color: #eb5757; }
+
+/* ============================================================
+   Stempel-Block (Zeiterfassung)
+   ============================================================ */
+.stempel-block {
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+.stempel-block.eingestempelt { background: #eafaf1; border: 2px solid #27ae60; }
+.stempel-block.ausgestempelt { background: #f8f9fa; border: 2px solid #dee2e6; }
+
+.stempel-status { font-size: 1.1rem; font-weight: 600; }
+.stempel-status.gruen { color: #1e8449; }
+.stempel-status.grau  { color: #6c757d; }
+
+html.dark .stempel-block.eingestempelt { background: #0d2b1d; border-color: #27ae60; }
+html.dark .stempel-block.ausgestempelt { background: #1e1e1e; border-color: #444; }
+html.dark .stempel-status.gruen { color: #6fcf97; }
+html.dark .stempel-status.grau  { color: #888; }
+
+/* ============================================================
+   Netto-Stunden + Manuell-Badge (Zeiterfassung Tabelle)
+   ============================================================ */
+.netto-stunden { font-weight: 600; color: #2c3e50; }
+html.dark .netto-stunden { color: #e0e0e0; }
+
+.manuell-badge {
+    font-size: 0.72rem;
+    background: #f0e6ff;
+    color: #8e44ad;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+}
+html.dark .manuell-badge { background: #2d1a40; color: #c39bd3; }
+
+/* section-header supports both h2 and h3 */
+.section-header h3 { margin: 0; color: #2c3e50; }
+html.dark .section-header h3 { color: #e0e0e0; }
+
+/* stat-boxes row */
+.stat-boxes { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+
+/* ============================================================
+   Responsive: Tabellen auf Mobile
+   ============================================================ */
+@media (max-width: 768px) {
+    .form-row { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .section-header { flex-direction: column; align-items: flex-start; }
+    .filter-bar { flex-direction: column; align-items: stretch; }
+    .filter-bar input { min-width: unset; width: 100%; }
+    .stempel-block { padding: 1rem; }
+}

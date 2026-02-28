@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dienstleistung – Buchungssystem Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
+    <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
+
+    <div class="form-card">
+        <h2 th:text="${dienstleistung.id != null} ? 'Dienstleistung bearbeiten' : 'Neue Dienstleistung anlegen'"></h2>
+
+        <form th:action="${dienstleistung.id != null} ? @{/admin/dienstleistungen/{id}/aktualisieren(id=${dienstleistung.id})} : @{/admin/dienstleistungen/neu}"
+              method="post">
+
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" required
+                       th:value="${dienstleistung.name}" placeholder="z.B. Beratungsgespräch">
+            </div>
+
+            <div class="form-group">
+                <label for="beschreibung">Beschreibung</label>
+                <textarea id="beschreibung" name="beschreibung" rows="3"
+                          th:text="${dienstleistung.beschreibung}"
+                          placeholder="Kurze Beschreibung der Dienstleistung..."></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="dauerMinuten">Dauer (Minuten)</label>
+                    <input type="number" id="dauerMinuten" name="dauerMinuten" required
+                           th:value="${dienstleistung.dauerMinuten}" min="15" step="15" placeholder="60">
+                </div>
+                <div class="form-group">
+                    <label for="preis">Preis (€)</label>
+                    <input type="number" id="preis" name="preis" required
+                           th:value="${dienstleistung.preis}" min="0" step="0.01" placeholder="80.00">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn-primary">Speichern</button>
+                <a th:href="@{/admin}" class="btn-secondary-dark">Abbrechen</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+</body>
+</html>

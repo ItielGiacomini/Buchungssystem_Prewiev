@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeiterfassung – Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="margin: 0;">
+            Zeiterfassung –
+            <span th:text="${mitarbeiter.vorname} + ' ' + ${mitarbeiter.nachname}"></span>
+        </h2>
+        <a th:href="@{/admin}" class="btn-secondary-dark">← Zurück</a>
+    </div>
+
+    <div class="card">
+        <p th:if="${eintraege.empty}" style="color: #999;">Keine Einträge vorhanden.</p>
+        <table th:unless="${eintraege.empty}" class="table">
+            <thead>
+                <tr>
+                    <th>Datum</th>
+                    <th>Von</th>
+                    <th>Bis</th>
+                    <th>Pause</th>
+                    <th>Netto</th>
+                    <th>Notiz</th>
+                    <th>Art</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="e : ${eintraege}">
+                    <td th:text="${#temporals.format(e.datum, 'dd.MM.yyyy')}"></td>
+                    <td th:text="${e.startUhrzeit}"></td>
+                    <td>
+                        <span th:if="${e.endUhrzeit != null}" th:text="${e.endUhrzeit}"></span>
+                        <span th:if="${e.endUhrzeit == null}" style="color:#27ae60;font-weight:600;">läuft</span>
+                    </td>
+                    <td th:text="${e.pauseMinuten} + ' Min.'"></td>
+                    <td th:text="${e.nettoFormatiert}"></td>
+                    <td th:text="${e.notiz} ?: '–'"></td>
+                    <td>
+                        <span th:if="${e.manuellBearbeitet}"
+                              style="font-size:0.75rem;background:#f0e6ff;color:#8e44ad;padding:2px 6px;border-radius:4px;">
+                            manuell
+                        </span>
+                        <span th:unless="${e.manuellBearbeitet}"
+                              style="font-size:0.75rem;color:#999;">
+                            Stempel
+                        </span>
+                    </td>
+                    <td style="white-space:nowrap; display:flex; gap:4px;">
+                        <a th:href="@{'/admin/zeiterfassung/' + ${e.id} + '/bearbeiten'(mitarbeiterId=${mitarbeiter.id})}"
+                           style="font-size:0.75rem;background:#3498db;color:#fff;padding:2px 8px;border-radius:4px;text-decoration:none;">
+                            Bearbeiten
+                        </a>
+                        <form th:action="@{'/admin/zeiterfassung/' + ${e.id} + '/loeschen'}" method="post"
+                              style="display:inline;">
+                            <input type="hidden" name="mitarbeiterId" th:value="${mitarbeiter.id}">
+                            <button type="submit"
+                                    data-confirm="Eintrag wirklich löschen?"
+                                    style="font-size:0.75rem;background:#e74c3c;color:#fff;border:none;padding:2px 8px;border-radius:4px;cursor:pointer;">
+                                Löschen
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+<script th:src="@{/js/confirm.js}" defer></script>
+</body>
+</html>

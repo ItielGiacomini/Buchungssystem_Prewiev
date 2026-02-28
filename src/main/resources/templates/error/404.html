@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seite nicht gefunden – Buchungssystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div class="error-page">
+        <div class="error-code">404</div>
+        <h2>Seite nicht gefunden</h2>
+        <p>Die Seite die Sie suchen existiert nicht oder wurde verschoben.</p>
+        <a th:href="@{/}" class="btn-primary">Zur Startseite</a>
+        <a th:href="@{/dashboard}" class="btn-secondary-dark" style="margin-left:1rem;">Zum Dashboard</a>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+</body>
+</html>

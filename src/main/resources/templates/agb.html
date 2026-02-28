@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<!--
+    ╔══════════════════════════════════════════════════════════╗
+    ║  TEMPLATE – Allgemeine Geschäftsbedingungen (AGB)        ║
+    ║  Suche nach "[ANPASSEN]" um alle Stellen zu finden,     ║
+    ║  die für dein Projekt individuell befüllt werden müssen. ║
+    ╚══════════════════════════════════════════════════════════╝
+-->
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- [ANPASSEN] Seitentitel und Firmenname -->
+    <title>AGB – Buchungssystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <div class="card">
+        <h1>Allgemeine Geschäftsbedingungen (AGB)</h1>
+        <!-- [ANPASSEN] Datum der letzten Aktualisierung -->
+        <p style="color:#999; font-size:0.85rem;">Stand: Januar 2025</p>
+
+        <h3>§ 1 Geltungsbereich</h3>
+        <p>
+            <!-- [ANPASSEN] Unternehmensname und Adresse -->
+            Diese Allgemeinen Geschäftsbedingungen gelten für die Nutzung der Online-Buchungsplattform
+            von <strong>[UNTERNEHMENSNAME]</strong>, <em>[ADRESSE]</em>
+            (nachfolgend „Anbieter").
+            Mit der Registrierung und Nutzung der Plattform erkennt der Nutzer diese AGB an.
+        </p>
+
+        <h3>§ 2 Leistungsbeschreibung</h3>
+        <p>
+            Der Anbieter stellt eine Online-Plattform zur Verfügung, über die Nutzer
+            Termine und Dienstleistungen buchen können. Der Anbieter vermittelt dabei
+            <!-- [ANPASSEN] Kurze Beschreibung der Dienstleistung -->
+            die Buchung von <em>[BESCHREIBUNG DER DIENSTLEISTUNGEN]</em>.
+        </p>
+
+        <h3>§ 3 Registrierung und Nutzerkonto</h3>
+        <p>
+            (1) Zur Nutzung der Buchungsfunktionen ist eine Registrierung erforderlich.
+            Der Nutzer verpflichtet sich, wahrheitsgemäße und vollständige Angaben zu machen.
+        </p>
+        <p>
+            (2) Der Nutzer ist verpflichtet, seine Zugangsdaten geheim zu halten und den
+            Anbieter unverzüglich zu informieren, wenn er eine missbräuchliche Nutzung
+            seines Kontos vermutet.
+        </p>
+        <p>
+            (3) Der Anbieter behält sich vor, Nutzerkonten bei Verstößen gegen diese AGB
+            zu sperren oder zu löschen.
+        </p>
+
+        <h3>§ 4 Buchungen und Terminvereinbarungen</h3>
+        <p>
+            (1) Eine Buchung wird wirksam, sobald der Anbieter eine Buchungsbestätigung per
+            E-Mail an den Nutzer versendet hat.
+        </p>
+        <p>
+            (2) Der Anbieter behält sich vor, eine Buchung abzulehnen oder zu stornieren,
+            insbesondere wenn die gewünschten Zeitfenster nicht mehr verfügbar sind.
+        </p>
+        <p>
+            (3) Änderungen an einer bestehenden Buchung sind über das Nutzerkonto oder
+            durch Kontaktaufnahme mit dem Anbieter möglich.
+        </p>
+
+        <h3>§ 5 Stornierungsbedingungen</h3>
+        <p>
+            <!-- [ANPASSEN] Stornierungsfristen und -bedingungen an dein Geschäftsmodell anpassen -->
+            (1) Der Nutzer kann eine Buchung bis zu <strong>[X Stunden/Tage]</strong>
+            vor dem vereinbarten Termin kostenfrei stornieren.
+        </p>
+        <p>
+            (2) Bei späterer Stornierung oder Nichterscheinen kann der Anbieter
+            <!-- [ANPASSEN] Gebührenregelung oder "eine Bearbeitungsgebühr" o.Ä. -->
+            <em>[eine Ausfallgebühr / keine Gebühr]</em> erheben.
+        </p>
+
+        <h3>§ 6 Preise und Zahlungsmodalitäten</h3>
+        <p>
+            <!-- [ANPASSEN] Preisstruktur, Zahlungsarten und -fristen -->
+            (1) Die Preise für die angebotenen Dienstleistungen sind den Angaben auf der
+            Plattform zu entnehmen. Alle Preise verstehen sich
+            <em>[inklusive / exklusive]</em> der gesetzlichen Mehrwertsteuer.
+        </p>
+        <p>
+            (2) Die Zahlung erfolgt <em>[vor Ort / online via [Zahlungsanbieter]]</em>.
+        </p>
+
+        <h3>§ 7 Haftung</h3>
+        <p>
+            (1) Der Anbieter haftet für Schäden, die auf einer vorsätzlichen oder grob
+            fahrlässigen Pflichtverletzung beruhen. Im Übrigen ist die Haftung auf
+            vorhersehbare, vertragstypische Schäden beschränkt.
+        </p>
+        <p>
+            (2) Die Haftung für leicht fahrlässige Verletzung unwesentlicher Vertragspflichten
+            ist ausgeschlossen.
+        </p>
+
+        <h3>§ 8 Datenschutz</h3>
+        <p>
+            Die Verarbeitung personenbezogener Daten erfolgt gemäß unserer
+            <a th:href="@{/datenschutz}">Datenschutzerklärung</a>.
+        </p>
+
+        <h3>§ 9 Änderungen der AGB</h3>
+        <p>
+            Der Anbieter behält sich vor, diese AGB mit angemessener Ankündigungsfrist zu
+            ändern. Nutzer werden über wesentliche Änderungen per E-Mail informiert.
+            Die fortgesetzte Nutzung der Plattform nach Inkrafttreten der Änderungen gilt
+            als Zustimmung.
+        </p>
+
+        <h3>§ 10 Schlussbestimmungen</h3>
+        <p>
+            <!-- [ANPASSEN] Gerichtsstand und anwendbares Recht ggf. anpassen -->
+            (1) Es gilt das Recht der Bundesrepublik Deutschland.
+        </p>
+        <p>
+            (2) Gerichtsstand ist, soweit gesetzlich zulässig,
+            <em>[Gerichtsstand / Sitz des Anbieters]</em>.
+        </p>
+        <p>
+            (3) Sollten einzelne Bestimmungen dieser AGB unwirksam sein oder werden,
+            bleibt die Wirksamkeit der übrigen Bestimmungen unberührt.
+        </p>
+
+        <div style="margin-top:2rem;">
+            <a th:href="@{/impressum}">→ Zum Impressum</a> |
+            <a th:href="@{/datenschutz}">→ Zur Datenschutzerklärung</a>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        <a th:href="@{/impressum}">Impressum</a> |
+        <a th:href="@{/datenschutz}">Datenschutz</a> |
+        <a th:href="@{/agb}">AGB</a>
+    </p>
+</footer>
+<div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+</body>
+</html>
