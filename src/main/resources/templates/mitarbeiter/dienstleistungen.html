@@ -7,16 +7,17 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<main class="container">
+<main class="container" id="main-content">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h2 style="margin: 0;">Meine Dienstleistungen</h2>
+        <h1 style="margin: 0;">Meine Dienstleistungen</h1>
         <a th:href="@{/mitarbeiter/dashboard}" class="btn-secondary-dark">← Zurück</a>
     </div>
 
     <div class="card">
-        <p th:if="${dienstleistungen.empty}" style="color: #999;">
+        <p th:if="${dienstleistungen.empty}" class="text-muted">
             Keine Dienstleistungen zugewiesen. Bitte einen Admin kontaktieren.
         </p>
         <table th:unless="${dienstleistungen.empty}" class="table">
@@ -36,8 +37,8 @@
                     <td th:text="${d.dauerMinuten} + ' Min.'"></td>
                     <td th:text="${#numbers.formatDecimal(d.preis, 1, 2)} + ' €'"></td>
                     <td>
-                        <span th:if="${d.aktiv}" style="color:#27ae60;font-weight:600;">Aktiv</span>
-                        <span th:unless="${d.aktiv}" style="color:#e74c3c;">Inaktiv</span>
+                        <span th:if="${d.aktiv}" class="text-success">Aktiv</span>
+                        <span th:unless="${d.aktiv}" class="text-danger">Inaktiv</span>
                     </td>
                 </tr>
             </tbody>

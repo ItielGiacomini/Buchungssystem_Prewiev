@@ -7,6 +7,9 @@ import java.time.LocalTime;
 
 @Entity
 @Table(name = "buchung")
+// Hinweis: Die DB-Tabelle hat eine generierte Spalte `slot_schluessel` mit UNIQUE INDEX,
+// die Doppelbuchungen desselben Zeitslots verhindert (stornierte Buchungen werden ausgenommen).
+// Siehe: src/main/resources/db/migration_race_condition_fix.sql
 public class Buchung {
 
     @Id
@@ -53,7 +56,7 @@ public class Buchung {
     }
 
     public enum BuchungStatus {
-        AUSSTEHEND, BESTAETIGT, ABGESCHLOSSEN, STORNIERT
+        AUSSTEHEND, BESTAETIGT, ABGESCHLOSSEN, STORNIERT, AUSGEFALLEN
     }
 
     public Long getId() { return id; }
@@ -88,4 +91,71 @@ public class Buchung {
 
     public LocalDateTime getAktualisiertAm() { return aktualisiertAm; }
     public void setAktualisiertAm(LocalDateTime aktualisiertAm) { this.aktualisiertAm = aktualisiertAm; }
+
+    public String getAnzeigeStatus() {
+        LocalDate today = LocalDate.now();
+        LocalTime now = LocalTime.now();
+
+        // Manuelle Endstatus haben immer Vorrang
+        if (status == BuchungStatus.STORNIERT) return "storniert";
+        if (status == BuchungStatus.AUSGEFALLEN) return "ausgefallen";
+        if (status == BuchungStatus.ABGESCHLOSSEN) return "abgeschlossen";
+
+        // Vergangene Tage
+        if (datum.isBefore(today)) {
+            if (status == BuchungStatus.AUSSTEHEND) return "ausgefallen"; // Nie bestätigt → ausgefallen
+            return "abgeschlossen";
+        }
+
+        // Zukünftige Tage
+        if (datum.isAfter(today)) {
+            if (status == BuchungStatus.BESTAETIGT) return "bestaetigt";
+            return "ausstehend";
+        }
+
+        // Heute
+        LocalTime graceEnde = startUhrzeit.plusMinutes(15);
+        LocalTime effektivesEnde = (endUhrzeit != null) ? endUhrzeit : startUhrzeit.plusMinutes(60);
+
+        if (now.isBefore(startUhrzeit)) return "heute"; // Noch nicht gestartet
+
+        if (now.isBefore(graceEnde)) {
+            // Innerhalb der 15-Minuten-Kulanzzeit
+            if (status == BuchungStatus.BESTAETIGT) return "laueft";
+            return "heute"; // Noch im Wartestatus
+        }
+
+        // Nach 15 Minuten ohne Rückmeldung
+        if (now.isBefore(effektivesEnde)) {
+            if (status == BuchungStatus.AUSSTEHEND) return "ausgefallen"; // Kein Zeichen des Kunden → ausgefallen
+            if (status == BuchungStatus.BESTAETIGT) return "laueft"; // Läuft regulär
+        }
+
+        // Nach Terminende
+        if (status == BuchungStatus.AUSSTEHEND) return "ausgefallen";
+        return "abgeschlossen";
+    }
+
+    public String getAnzeigeStatusLabel() {
+        return switch (getAnzeigeStatus()) {
+            case "storniert" -> "Storniert";
+            case "ausgefallen" -> "Ausgefallen";
+            case "heute" -> "Heute";
+            case "laueft" -> "Läuft";
+            case "bestaetigt" -> "Bestätigt";
+            case "abgeschlossen" -> "Abgeschlossen";
+            default -> "Ausstehend";
+        };
+    }
+
+    public boolean isAktionErlaubt(String aktion) {
+        // Prüft den echten DB-Status, nicht den berechneten Anzeigestatus
+        // So kann z.B. ein später erschienener Kunde noch bestätigt werden
+        return switch (aktion) {
+            case "bestaetigen" -> status == BuchungStatus.AUSSTEHEND;
+            case "stornieren" -> status == BuchungStatus.AUSSTEHEND || status == BuchungStatus.BESTAETIGT;
+            case "abschliessen" -> status == BuchungStatus.BESTAETIGT && datum.isEqual(LocalDate.now()) && !LocalTime.now().isBefore(startUhrzeit);
+            default -> false;
+        };
+    }
 }

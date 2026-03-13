@@ -7,20 +7,21 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<main class="container">
+<main class="container" id="main-content">
     <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
     <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
 
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h2 style="margin: 0;">Meine Verfügbarkeiten</h2>
+        <h1 style="margin: 0;">Meine Verfügbarkeiten</h1>
         <a th:href="@{/mitarbeiter/dashboard}" class="btn-secondary-dark">← Zurück</a>
     </div>
 
     <!-- Bestehende Verfügbarkeiten -->
     <div class="card" style="margin-bottom: 1.5rem;">
-        <p th:if="${verfuegbarkeiten.empty}" style="color: #999;">Noch keine Verfügbarkeiten eingetragen.</p>
+        <p th:if="${verfuegbarkeiten.empty}" class="text-muted">Noch keine Verfügbarkeiten eingetragen.</p>
         <table th:unless="${verfuegbarkeiten.empty}" class="table">
             <thead>
                 <tr>

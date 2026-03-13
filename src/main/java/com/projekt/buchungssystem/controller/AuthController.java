@@ -1,23 +1,28 @@
 package com.projekt.buchungssystem.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.projekt.buchungssystem.config.LoginRateLimitFilter;
+import com.projekt.buchungssystem.config.RateLimitService;
+import com.projekt.buchungssystem.dto.request.RegistrierungRequest;
+import com.projekt.buchungssystem.service.BenutzerService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.projekt.buchungssystem.service.BenutzerService;
-import com.projekt.buchungssystem.service.EmailService;
-
 @Controller
 public class AuthController {
 
     private final BenutzerService benutzerService;
+    private final RateLimitService rateLimitService;
 
-    public AuthController(BenutzerService benutzerService) {
+    public AuthController(BenutzerService benutzerService, RateLimitService rateLimitService) {
         this.benutzerService = benutzerService;
+        this.rateLimitService = rateLimitService;
     }
 
     @GetMapping("/")
@@ -52,11 +57,8 @@ public class AuthController {
 
     @PostMapping("/registrieren")
     public String registrieren(
-            @RequestParam String vorname,
-            @RequestParam String nachname,
-            @RequestParam String email,
-            @RequestParam String passwort,
-            @RequestParam(required = false) String telefon,
+            @Valid RegistrierungRequest request,
+            BindingResult bindingResult,
             @RequestParam(required = false) String datenschutzAkzeptiert,
             RedirectAttributes redirectAttributes) {
 
@@ -65,8 +67,15 @@ public class AuthController {
             return "redirect:/registrieren";
         }
 
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("fehler", "Bitte alle Pflichtfelder korrekt ausfüllen.");
+            return "redirect:/registrieren";
+        }
+
         try {
-            benutzerService.registrieren(vorname, nachname, email, passwort, telefon);
+            benutzerService.registrieren(
+                request.getVorname(), request.getNachname(),
+                request.getEmail(), request.getPasswort(), request.getTelefon());
             redirectAttributes.addFlashAttribute("erfolg", "Registrierung erfolgreich! Bitte einloggen.");
             return "redirect:/login";
         } catch (IllegalArgumentException e) {
@@ -74,49 +83,59 @@ public class AuthController {
             return "redirect:/registrieren";
         }
     }
-    @Autowired
-private com.projekt.buchungssystem.repository.PasswortResetRepository passwortResetRepository;
 
-@Autowired
-private EmailService emailService;
-
-@GetMapping("/passwort-vergessen")
-public String passwortVergessenSeite() {
-    return "auth/passwort-vergessen";
-}
-
-@PostMapping("/passwort-vergessen")
-public String passwortVergessenSenden(@RequestParam String email, RedirectAttributes redirectAttributes) {
-    benutzerService.passwortResetAnfordern(email, passwortResetRepository, emailService);
-    redirectAttributes.addFlashAttribute("erfolg", "Falls die E-Mail existiert, wurde ein Reset-Link gesendet.");
-    return "redirect:/passwort-vergessen";
-}
-
-@GetMapping("/passwort-reset")
-public String passwortResetSeite(@RequestParam String token, Model model) {
-    model.addAttribute("token", token);
-    return "auth/passwort-reset";
-}
-
-@PostMapping("/passwort-reset")
-public String passwortResetSpeichern(
-        @RequestParam String token,
-        @RequestParam String neuesPasswort,
-        @RequestParam String neuesPasswortWiederholung,
-        RedirectAttributes redirectAttributes) {
-
-    if (!neuesPasswort.equals(neuesPasswortWiederholung)) {
-        redirectAttributes.addFlashAttribute("fehler", "Passwörter stimmen nicht überein.");
-        return "redirect:/passwort-reset?token=" + token;
+    @GetMapping("/passwort-vergessen")
+    public String passwortVergessenSeite() {
+        return "auth/passwort-vergessen";
     }
 
-    boolean erfolg = benutzerService.passwortZuruecksetzen(token, neuesPasswort, passwortResetRepository);
-    if (erfolg) {
-        redirectAttributes.addFlashAttribute("erfolg", "Passwort erfolgreich geändert! Bitte einloggen.");
-        return "redirect:/login";
-    } else {
-        redirectAttributes.addFlashAttribute("fehler", "Link ungültig oder abgelaufen.");
+    @PostMapping("/passwort-vergessen")
+    public String passwortVergessenSenden(@RequestParam String email,
+                                          HttpServletRequest request,
+                                          RedirectAttributes redirectAttributes) {
+        String ip = LoginRateLimitFilter.extractIp(request);
+        if (!rateLimitService.resetBucket(ip).tryConsume(1)) {
+            redirectAttributes.addFlashAttribute("fehler", "Zu viele Versuche. Bitte warte 10 Minuten.");
+            return "redirect:/passwort-vergessen";
+        }
+        benutzerService.passwortResetAnfordern(email);
+        redirectAttributes.addFlashAttribute("erfolg", "Falls die E-Mail existiert, wurde ein Reset-Link gesendet.");
         return "redirect:/passwort-vergessen";
     }
-}
+
+    @GetMapping("/passwort-reset")
+    public String passwortResetSeite(
+            @RequestParam(required = false) String token,
+            Model model) {
+        if (token != null) {
+            model.addAttribute("token", token);
+        }
+        if (!model.containsAttribute("token") || model.getAttribute("token") == null) {
+            return "redirect:/passwort-vergessen";
+        }
+        return "auth/passwort-reset";
+    }
+
+    @PostMapping("/passwort-reset")
+    public String passwortResetSpeichern(
+            @RequestParam String token,
+            @RequestParam String neuesPasswort,
+            @RequestParam String neuesPasswortWiederholung,
+            RedirectAttributes redirectAttributes) {
+
+        if (!neuesPasswort.equals(neuesPasswortWiederholung)) {
+            redirectAttributes.addFlashAttribute("fehler", "Passwörter stimmen nicht überein.");
+            redirectAttributes.addFlashAttribute("token", token);
+            return "redirect:/passwort-reset";
+        }
+
+        boolean erfolg = benutzerService.passwortZuruecksetzen(token, neuesPasswort);
+        if (erfolg) {
+            redirectAttributes.addFlashAttribute("erfolg", "Passwort erfolgreich geändert! Bitte einloggen.");
+            return "redirect:/login";
+        } else {
+            redirectAttributes.addFlashAttribute("fehler", "Link ungültig oder abgelaufen.");
+            return "redirect:/passwort-vergessen";
+        }
+    }
 }

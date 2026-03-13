@@ -7,9 +7,10 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<main class="container">
+<main class="container" id="main-content">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
         <h2 style="margin: 0;">Zeiterfassungseintrag bearbeiten</h2>
         <a th:href="@{'/admin/mitarbeiter/' + ${mitarbeiterId} + '/einstellungen'}"

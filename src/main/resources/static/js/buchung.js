@@ -50,7 +50,8 @@ const mdMap = JSON.parse(window.MD_MAP || '{}');
 function getCsrf() {
     return {
         token:  document.querySelector('meta[name="_csrf"]').content,
-        header: document.querySelector('meta[name="_csrf_header"]').content
+        header: document.querySelector('meta[name="_csrf_header"]').content,
+        param:  '_csrf'   // Spring Security default param name
     };
 }
 
@@ -78,14 +79,19 @@ function initDienstleistungen() {
             // Erneutes Klicken → Auswahl aufheben
             if (card.classList.contains('selected')) {
                 card.classList.remove('selected');
+                card.setAttribute('aria-checked', 'false');
                 state.dl = null;
                 filterMitarbeiter();   // alle MA wieder sichtbar
                 refreshKalender();     // Platzhalter zeigen
                 return;
             }
 
-            document.querySelectorAll('.dl-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('.dl-card').forEach(c => {
+                c.classList.remove('selected');
+                c.setAttribute('aria-checked', 'false');
+            });
             card.classList.add('selected');
+            card.setAttribute('aria-checked', 'true');
 
             state.dl = {
                 id:            parseInt(card.dataset.id),
@@ -96,6 +102,12 @@ function initDienstleistungen() {
 
             filterMitarbeiter();
             refreshKalender();
+        });
+        card.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                card.click();
+            }
         });
     });
 }
@@ -130,6 +142,7 @@ function initMitarbeiter() {
 
             if (idx === -1) {
                 card.classList.add('selected');
+                card.setAttribute('aria-checked', 'true');
                 state.mitarbeiter.push({
                     id:       mid,
                     vorname:  card.dataset.vorname,
@@ -137,9 +150,16 @@ function initMitarbeiter() {
                 });
             } else {
                 card.classList.remove('selected');
+                card.setAttribute('aria-checked', 'false');
                 state.mitarbeiter.splice(idx, 1);
             }
             refreshKalender();
+        });
+        card.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                card.click();
+            }
         });
     });
 }
@@ -366,6 +386,21 @@ function bestaetigenSlots() {
                 mitarbeiterId: slot.mitarbeiterId,
                 maName:        `${ma.vorname} ${ma.nachname}`.trim()
             });
+            // Hold beim Server anlegen (fire-and-forget)
+            const csrf = getCsrf();
+            fetch('/api/buchungen/slot-hold', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    [csrf.header]: csrf.token
+                },
+                body: new URLSearchParams({
+                    mitarbeiterId:    slot.mitarbeiterId,
+                    datum:            datum,
+                    startUhrzeit:     slot.uhrzeit,
+                    dienstleistungId: state.dl.id
+                }).toString()
+            });
         }
     });
 
@@ -402,6 +437,16 @@ function updateTermineList() {
         `;
 
         li.querySelector('.termin-remove').addEventListener('click', () => {
+            // Hold beim Server freigeben (fire-and-forget)
+            const csrf = getCsrf();
+            fetch('/api/buchungen/slot-hold?' + new URLSearchParams({
+                mitarbeiterId: t.mitarbeiterId,
+                datum:         t.datum,
+                startUhrzeit:  t.startUhrzeit
+            }).toString(), {
+                method:  'DELETE',
+                headers: { [csrf.header]: csrf.token }
+            });
             state.termine.splice(idx, 1);
             updateTermineList();
             renderCalendar();
@@ -462,7 +507,7 @@ async function submitBuchungen() {
         body.append('notizen',          notizen);
 
         try {
-            const res = await fetch('/buchungen/neu', {
+            const res = await fetch('/kunden/buchungen/neu', {
                 method:  'POST',
                 headers: {
                     'Content-Type':  'application/x-www-form-urlencoded',
@@ -492,8 +537,14 @@ async function submitBuchungen() {
         modalFehler.textContent   = fehler;
         modalFehler.style.display = '';
     } else {
+        // Alle Holds freigeben (Buchung abgeschlossen)
+        const csrf = getCsrf();
+        await fetch('/api/buchungen/slot-hold-release', {
+            method:  'POST',
+            headers: { [csrf.header]: csrf.token }
+        }).catch(() => {});
         // Alle Buchungen erfolgreich → Dashboard
-        window.location.href = '/dashboard';
+        window.location.href = '/kunden/dashboard';
     }
 }
 
@@ -538,3 +589,15 @@ initDienstleistungen();
 initMitarbeiter();
 initKalender();
 initEventListeners();
+
+// Page-Unload: alle Holds der Session freigeben.
+// sendBeacon sendet POST → eigener /slot-hold-release Endpoint.
+window.addEventListener('beforeunload', function() {
+    const csrf = getCsrf();
+    // URLSearchParams (not .toString()) → Content-Type: application/x-www-form-urlencoded
+    // so Spring Security can read the CSRF token from the body.
+    navigator.sendBeacon(
+        '/api/buchungen/slot-hold-release',
+        new URLSearchParams({ [csrf.param]: csrf.token })
+    );
+});

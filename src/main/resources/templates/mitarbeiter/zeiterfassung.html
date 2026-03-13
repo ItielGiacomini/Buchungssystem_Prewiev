@@ -7,17 +7,17 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<main class="container">
+<main class="container" id="main-content">
     <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
     <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
 
     <div class="section-header" style="margin-bottom: 1.2rem;">
-        <h2>Zeiterfassung</h2>
+        <h1>Zeiterfassung</h1>
         <div style="display: flex; gap: 0.7rem;">
-            <a th:href="@{/mitarbeiter/zeiterfassung/export}" class="btn-primary"
-               style="background: #27ae60;">CSV exportieren</a>
+            <a th:href="@{/mitarbeiter/zeiterfassung/export}" class="btn-primary btn-green">CSV exportieren</a>
             <a th:href="@{/mitarbeiter/dashboard}" class="btn-secondary-dark">← Zurück</a>
         </div>
     </div>
@@ -59,14 +59,14 @@
         <div style="display: flex; gap: 0.7rem;">
             <form th:if="${offenerEintrag == null}"
                   th:action="@{/mitarbeiter/zeiterfassung/einstempeln}" method="post">
-                <button type="submit" class="btn-primary" style="background: #27ae60; padding: 0.7rem 1.5rem;">
+                <button type="submit" class="btn-primary btn-green" style="padding: 0.7rem 1.5rem;">
                     Einstempeln
                 </button>
             </form>
             <form th:if="${offenerEintrag != null}"
                   th:action="@{/mitarbeiter/zeiterfassung/ausstempeln}" method="post">
-                <button type="submit" class="btn-primary"
-                        style="background: #e74c3c; padding: 0.7rem 1.5rem;"
+                <button type="submit" class="btn-primary btn-red"
+                        style="padding: 0.7rem 1.5rem;"
                         data-confirm="Wirklich ausstempeln?">
                     Ausstempeln
                 </button>
@@ -118,7 +118,7 @@
                    th:class="${tage == 90} ? 'filter-tab aktiv' : 'filter-tab'">90 Tage</a>
             </div>
         </div>
-        <p th:if="${eintraege.empty}" style="color: #999;">Keine Einträge im gewählten Zeitraum.</p>
+        <p th:if="${eintraege.empty}" class="text-muted">Keine Einträge im gewählten Zeitraum.</p>
         <div class="table-scroll">
         <table th:unless="${eintraege.empty}" class="table">
             <thead>
@@ -137,7 +137,7 @@
                     <td th:text="${e.startUhrzeit}"></td>
                     <td>
                         <span th:if="${e.endUhrzeit != null}" th:text="${e.endUhrzeit}"></span>
-                        <span th:if="${e.endUhrzeit == null}" style="color: #27ae60; font-weight: 600;">läuft</span>
+                        <span th:if="${e.endUhrzeit == null}" class="text-success">läuft</span>
                     </td>
                     <td th:text="${e.pauseMinuten} + ' Min.'"></td>
                     <td class="netto-stunden" th:text="${e.nettoFormatiert}"></td>

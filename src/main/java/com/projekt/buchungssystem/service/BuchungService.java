@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +25,7 @@ import com.projekt.buchungssystem.repository.DienstleistungRepository;
 import com.projekt.buchungssystem.repository.MitarbeiterRepository;
 
 @Service
+@Transactional(readOnly = true)
 public class BuchungService {
 
     @Value("${app.admin.email:admin@buchung.de}")
@@ -48,16 +52,57 @@ public class BuchungService {
         this.emailService = emailService;
     }
 
-    public List<Buchung> alle() {
-        return buchungRepository.findAll();
+    public List<Buchung> alleMitDetails() {
+        return buchungRepository.findAllMitDetails();
+    }
+
+    public List<Buchung> alleMitDetailsAb(LocalDate ab) {
+        return buchungRepository.findAllMitDetailsAb(ab);
+    }
+
+    public Page<Buchung> alleMitDetailsFiltered(LocalDate ab, BuchungStatus status, String suche, Pageable pageable) {
+        String sucheParam = (suche != null && !suche.isBlank()) ? suche.strip() : null;
+        return buchungRepository.findAllFiltered(ab, status, sucheParam, pageable);
+    }
+
+    public long countGesamt() {
+        return buchungRepository.count();
+    }
+
+    public long countByStatus(BuchungStatus status) {
+        return buchungRepository.countByStatus(status);
     }
 
     public List<Buchung> findByBenutzer(Long benutzerId) {
         return buchungRepository.findByBenutzerId(benutzerId);
     }
 
+    public List<Buchung> findByBenutzerMitDetails(Long benutzerId) {
+        return buchungRepository.findByBenutzerIdMitDetails(benutzerId);
+    }
+
     public List<Buchung> findByMitarbeiter(Integer mitarbeiterId) {
         return buchungRepository.findByMitarbeiterId(mitarbeiterId);
+    }
+
+    public List<Buchung> findByMitarbeiterHeute(Integer mitarbeiterId) {
+        return buchungRepository.findByMitarbeiterIdAndDatumMitDetails(mitarbeiterId, LocalDate.now());
+    }
+
+    public List<Buchung> findByMitarbeiterAmDatum(Integer mitarbeiterId, LocalDate datum) {
+        return buchungRepository.findByMitarbeiterIdAndDatumMitDetails(mitarbeiterId, datum);
+    }
+
+    public List<Buchung> findByMitarbeiterKommend(Integer mitarbeiterId) {
+        return buchungRepository.findByMitarbeiterIdAndDatumAbMitDetails(mitarbeiterId, LocalDate.now());
+    }
+
+    public List<Buchung> findByMitarbeiterVergangen(Integer mitarbeiterId) {
+        return buchungRepository.findByMitarbeiterIdAndDatumVorMitDetails(mitarbeiterId, LocalDate.now());
+    }
+
+    public List<Buchung> findByMitarbeiterMitDetails(Integer mitarbeiterId) {
+        return buchungRepository.findByMitarbeiterIdMitDetails(mitarbeiterId);
     }
 
     public Optional<Buchung> findById(Long id) {
@@ -94,9 +139,15 @@ public class BuchungService {
         buchung.setNotizen(notizen);
         buchung.setStatus(BuchungStatus.AUSSTEHEND);
         
-        Buchung gespeichert = buchungRepository.save(buchung);
+        Buchung gespeichert;
+        try {
+            gespeichert = buchungRepository.save(buchung);
+        } catch (DataIntegrityViolationException e) {
+            // Tritt auf, wenn zwei Nutzer denselben Slot gleichzeitig gebucht haben
+            throw new IllegalStateException("Dieser Zeitslot wurde soeben von jemand anderem gebucht. Bitte wähle einen anderen Termin.");
+        }
         logStatusAenderung(gespeichert, null, BuchungStatus.AUSSTEHEND, benutzerId, "Buchung erstellt");
-        
+
         // Bestätigungsmail senden
         emailService.buchungsbestaetigung(gespeichert);
         
@@ -132,16 +183,8 @@ public class BuchungService {
     
     @Transactional
     public Buchung stornieren(Long buchungId, Long geaendertVon) {
-        Buchung buchung = buchungRepository.findById(buchungId)
-        .orElseThrow(() -> new IllegalArgumentException("Buchung nicht gefunden"));
-        
-        Buchung gespeichert = statusAendern(buchungId, BuchungStatus.STORNIERT, geaendertVon, "Buchung storniert");
-        
-        
-        // Stornierungsmail senden
-        emailService.buchungStorniert(buchung);
-
-        return gespeichert;
+        // statusAendern() sendet die Stornierungsmail bereits intern
+        return statusAendern(buchungId, BuchungStatus.STORNIERT, geaendertVon, "Buchung storniert");
     }
 
     private void logStatusAenderung(Buchung buchung, BuchungStatus alterStatus,
@@ -158,5 +201,54 @@ public class BuchungService {
 
     public List<BuchungLog> findLogsByBuchung(Long buchungId) {
     return buchungLogRepository.findByBuchungIdOrderByGeaendertAmDesc(buchungId);
+    }
+
+    @Transactional
+    public void umbuchen(Long buchungId, Long benutzerId, Integer mitarbeiterId,
+                         LocalDate neuesDatum, LocalTime neueStartUhrzeit) {
+        // 1. Buchung laden
+        Buchung buchung = buchungRepository.findById(buchungId)
+            .orElseThrow(() -> new IllegalArgumentException("Buchung nicht gefunden"));
+
+        // 2. Ownership-Check
+        if (!buchung.getBenutzer().getId().equals(benutzerId)) {
+            throw new IllegalArgumentException("Zugriff verweigert.");
+        }
+
+        // 3. Status-Check: nur AUSSTEHEND darf umgebucht werden
+        if (buchung.getStatus() != BuchungStatus.AUSSTEHEND) {
+            throw new IllegalStateException("Nur ausstehende Buchungen können umgebucht werden.");
+        }
+
+        // 4. Datum in der Zukunft
+        if (neuesDatum.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Das neue Datum muss in der Zukunft liegen.");
+        }
+
+        // 5. Mitarbeiter laden
+        Mitarbeiter mitarbeiter = mitarbeiterRepository.findById(mitarbeiterId)
+            .orElseThrow(() -> new IllegalArgumentException("Mitarbeiter nicht gefunden"));
+
+        // 6. Dienstleistung aus bestehender Buchung — bleibt gleich
+        Dienstleistung dl = buchung.getDienstleistung();
+
+        // 7. Endzeit berechnen
+        LocalTime neueEndUhrzeit = neueStartUhrzeit.plusMinutes(dl.getDauerMinuten());
+
+        // 8. Zeitslot-Kollision prüfen (eigene Buchung ausschliessen)
+        if (buchungRepository.isZeitslotBelegt(mitarbeiterId, neuesDatum, neueStartUhrzeit, neueEndUhrzeit)) {
+            throw new IllegalStateException("Dieser Zeitslot ist bereits belegt.");
+        }
+
+        // 9. Buchung aktualisieren
+        buchung.setMitarbeiter(mitarbeiter);
+        buchung.setDatum(neuesDatum);
+        buchung.setStartUhrzeit(neueStartUhrzeit);
+        buchung.setEndUhrzeit(neueEndUhrzeit);
+        buchungRepository.save(buchung);
+
+        // 10. Log-Eintrag
+        logStatusAenderung(buchung, BuchungStatus.AUSSTEHEND, BuchungStatus.AUSSTEHEND,
+                           benutzerId, "Buchung umgebucht auf " + neuesDatum + " " + neueStartUhrzeit);
     }
 }

@@ -1,50 +1,55 @@
 package com.projekt.buchungssystem.controller;
 
+import com.projekt.buchungssystem.dto.request.ProfilUpdateRequest;
+import com.projekt.buchungssystem.dto.request.VerfuegbarkeitRequest;
+import com.projekt.buchungssystem.dto.request.ZeiterfassungRequest;
+import com.projekt.buchungssystem.dto.response.BuchungListResponse;
 import com.projekt.buchungssystem.model.Benutzer;
+import com.projekt.buchungssystem.model.Buchung;
+import com.projekt.buchungssystem.model.Buchung.BuchungStatus;
 import com.projekt.buchungssystem.model.Mitarbeiter;
 import com.projekt.buchungssystem.service.BenutzerService;
 import com.projekt.buchungssystem.service.BuchungService;
 import com.projekt.buchungssystem.service.MitarbeiterService;
 import com.projekt.buchungssystem.service.ZeiterfassungService;
-import com.projekt.buchungssystem.repository.MitarbeiterRepository;
-import org.springframework.format.annotation.DateTimeFormat;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
+import java.util.List;
 
 @Controller
 @RequestMapping("/mitarbeiter")
 public class MitarbeiterBereichController {
 
+    private static final Logger log = LoggerFactory.getLogger(MitarbeiterBereichController.class);
+
     private final BenutzerService benutzerService;
-    private final MitarbeiterRepository mitarbeiterRepository;
     private final BuchungService buchungService;
     private final MitarbeiterService mitarbeiterService;
     private final ZeiterfassungService zeiterfassungService;
 
     public MitarbeiterBereichController(BenutzerService benutzerService,
-                                        MitarbeiterRepository mitarbeiterRepository,
                                         BuchungService buchungService,
                                         MitarbeiterService mitarbeiterService,
                                         ZeiterfassungService zeiterfassungService) {
         this.benutzerService = benutzerService;
-        this.mitarbeiterRepository = mitarbeiterRepository;
         this.buchungService = buchungService;
         this.mitarbeiterService = mitarbeiterService;
         this.zeiterfassungService = zeiterfassungService;
     }
 
     private Mitarbeiter getMitarbeiterProfil(UserDetails userDetails) {
-        Benutzer benutzer = benutzerService.findByEmail(userDetails.getUsername())
-            .orElseThrow(() -> new IllegalStateException("Benutzer nicht gefunden"));
-        return mitarbeiterRepository.findByBenutzerAccount(benutzer)
+        return mitarbeiterService.findByBenutzerAccountEmail(userDetails.getUsername())
             .orElseThrow(() -> new IllegalStateException("Kein Mitarbeiterprofil verknüpft"));
     }
 
@@ -56,9 +61,12 @@ public class MitarbeiterBereichController {
     @GetMapping("/dashboard")
     public String dashboard(@AuthenticationPrincipal UserDetails userDetails, Model model) {
         Mitarbeiter mitarbeiter = getMitarbeiterProfil(userDetails);
+        List<BuchungListResponse> heuteBuchungen = buchungService
+            .findByMitarbeiterHeute(mitarbeiter.getId()).stream()
+            .map(BuchungListResponse::from)
+            .toList();
         model.addAttribute("mitarbeiter", mitarbeiter);
-        model.addAttribute("heuteBuchungen", buchungService.findByMitarbeiter(mitarbeiter.getId())
-            .stream().filter(b -> b.getDatum().equals(LocalDate.now())).toList());
+        model.addAttribute("heuteBuchungen", heuteBuchungen);
         model.addAttribute("offenerEintrag",
             zeiterfassungService.findOffenerEintrag(mitarbeiter).orElse(null));
         return "mitarbeiter/dashboard";
@@ -69,20 +77,52 @@ public class MitarbeiterBereichController {
                             @RequestParam(defaultValue = "kommend") String filter,
                             Model model) {
         Mitarbeiter mitarbeiter = getMitarbeiterProfil(userDetails);
-        var alle = buchungService.findByMitarbeiter(mitarbeiter.getId());
-        var gefiltert = switch (filter) {
-            case "kommend" -> alle.stream()
-                .filter(b -> !b.getDatum().isBefore(LocalDate.now()))
-                .toList();
-            case "vergangen" -> alle.stream()
-                .filter(b -> b.getDatum().isBefore(LocalDate.now()))
-                .toList();
-            default -> alle;
+        List<BuchungListResponse> buchungen = switch (filter) {
+            case "kommend"   -> buchungService.findByMitarbeiterKommend(mitarbeiter.getId()).stream()
+                                    .map(BuchungListResponse::from).toList();
+            case "vergangen" -> buchungService.findByMitarbeiterVergangen(mitarbeiter.getId()).stream()
+                                    .map(BuchungListResponse::from).toList();
+            default          -> buchungService.findByMitarbeiterMitDetails(mitarbeiter.getId()).stream()
+                                    .map(BuchungListResponse::from).toList();
         };
         model.addAttribute("mitarbeiter", mitarbeiter);
-        model.addAttribute("buchungen", gefiltert);
+        model.addAttribute("buchungen", buchungen);
         model.addAttribute("filter", filter);
         return "mitarbeiter/buchungen";
+    }
+
+    @PostMapping("/buchungen/{id}/status")
+    public String buchungStatusAendern(
+            @PathVariable Long id,
+            @RequestParam String status,
+            @AuthenticationPrincipal UserDetails userDetails,
+            RedirectAttributes ra) {
+        try {
+            Mitarbeiter mitarbeiter = getMitarbeiterProfil(userDetails);
+            Buchung buchung = buchungService.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Buchung nicht gefunden"));
+            if (!buchung.getMitarbeiter().getId().equals(mitarbeiter.getId())) {
+                log.warn("Ownership-Verletzung: Mitarbeiter {} versuchte Status {} für Buchung {} zu setzen (Besitzer: {})",
+                    mitarbeiter.getId(), status, id, buchung.getMitarbeiter().getId());
+                ra.addFlashAttribute("fehler", "Keine Berechtigung für diese Buchung.");
+                return "redirect:/mitarbeiter/dashboard";
+            }
+            String aktion = switch (status) {
+                case "BESTAETIGT" -> "bestaetigen";
+                case "STORNIERT" -> "stornieren";
+                case "ABGESCHLOSSEN" -> "abschliessen";
+                default -> "";
+            };
+            if (!buchung.isAktionErlaubt(aktion)) {
+                ra.addFlashAttribute("fehler", "Diese Aktion ist für den aktuellen Buchungsstatus nicht erlaubt.");
+                return "redirect:/mitarbeiter/dashboard";
+            }
+            buchungService.statusAendern(id, BuchungStatus.valueOf(status), null, null);
+            ra.addFlashAttribute("erfolg", "Status geändert.");
+        } catch (IllegalArgumentException e) {
+            ra.addFlashAttribute("fehler", e.getMessage());
+        }
+        return "redirect:/mitarbeiter/dashboard";
     }
 
     @GetMapping("/zeiterfassung")
@@ -96,14 +136,26 @@ public class MitarbeiterBereichController {
 
         LocalDate bis = LocalDate.now();
         LocalDate von = bis.minusDays(tage);
-        model.addAttribute("eintraege", zeiterfassungService.findZeitraum(mitarbeiter, von, bis));
+        LocalDate monatStart = bis.withDayOfMonth(1);
+        LocalDate wocheStart = bis.with(java.time.DayOfWeek.MONDAY);
+
+        LocalDate ladeAb = von.isBefore(monatStart) ? von : monatStart;
+        var alleEintraege = zeiterfassungService.findZeitraum(mitarbeiter, ladeAb, bis);
+        var anzeigeEintraege = alleEintraege.stream()
+            .filter(e -> !e.getDatum().isBefore(von))
+            .toList();
+        var wocheEintraege = alleEintraege.stream()
+            .filter(e -> !e.getDatum().isBefore(wocheStart))
+            .toList();
+        var monatEintraege = alleEintraege.stream()
+            .filter(e -> !e.getDatum().isBefore(monatStart))
+            .toList();
+
+        model.addAttribute("eintraege", anzeigeEintraege);
         model.addAttribute("tage", tage);
 
-        // Statistik
-        LocalDate wocheStart = bis.with(java.time.DayOfWeek.MONDAY);
-        LocalDate monatStart = bis.withDayOfMonth(1);
-        long wMin = zeiterfassungService.nettoMinutenZeitraum(mitarbeiter, wocheStart, bis);
-        long mMin = zeiterfassungService.nettoMinutenZeitraum(mitarbeiter, monatStart, bis);
+        long wMin = zeiterfassungService.nettoMinuten(wocheEintraege);
+        long mMin = zeiterfassungService.nettoMinuten(monatEintraege);
         model.addAttribute("wocheStunden", String.format("%d:%02d h", wMin / 60, wMin % 60));
         model.addAttribute("monatStunden", String.format("%d:%02d h", mMin / 60, mMin % 60));
         return "mitarbeiter/zeiterfassung";
@@ -137,9 +189,16 @@ public class MitarbeiterBereichController {
     public String startzeitKorrigieren(
             @AuthenticationPrincipal UserDetails userDetails,
             @RequestParam Long eintragsId,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime neueStartzeit,
+            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.TIME) java.time.LocalTime neueStartzeit,
             RedirectAttributes redirectAttributes) {
         try {
+            Mitarbeiter mitarbeiter = getMitarbeiterProfil(userDetails);
+            com.projekt.buchungssystem.model.Zeiterfassung eintrag = zeiterfassungService.findById(eintragsId)
+                .orElseThrow(() -> new IllegalArgumentException("Eintrag nicht gefunden"));
+            if (!eintrag.getMitarbeiter().getId().equals(mitarbeiter.getId())) {
+                redirectAttributes.addFlashAttribute("fehler", "Keine Berechtigung.");
+                return "redirect:/mitarbeiter/zeiterfassung";
+            }
             zeiterfassungService.startzeitKorrigieren(eintragsId, neueStartzeit);
             redirectAttributes.addFlashAttribute("erfolg", "Startzeit korrigiert.");
         } catch (Exception e) {
@@ -151,15 +210,22 @@ public class MitarbeiterBereichController {
     @PostMapping("/zeiterfassung/manuell")
     public String manuellErfassen(
             @AuthenticationPrincipal UserDetails userDetails,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate datum,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime startUhrzeit,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime endUhrzeit,
-            @RequestParam(defaultValue = "0") Integer pauseMinuten,
-            @RequestParam(required = false) String notiz,
+            @Valid ZeiterfassungRequest request,
+            BindingResult bindingResult,
             RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("fehler", "Bitte Datum und Startzeit angeben.");
+            return "redirect:/mitarbeiter/zeiterfassung";
+        }
         try {
+            int pause = request.getPauseMinuten() != null ? request.getPauseMinuten() : 0;
+            if (pause < 0) {
+                redirectAttributes.addFlashAttribute("fehler", "Pausenzeit darf nicht negativ sein.");
+                return "redirect:/mitarbeiter/zeiterfassung";
+            }
             zeiterfassungService.manuellHinzufuegen(
-                getMitarbeiterProfil(userDetails), datum, startUhrzeit, endUhrzeit, pauseMinuten, notiz);
+                getMitarbeiterProfil(userDetails), request.getDatum(), request.getStartUhrzeit(),
+                request.getEndUhrzeit(), pause, request.getNotiz());
             redirectAttributes.addFlashAttribute("erfolg", "Eintrag gespeichert.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("fehler", e.getMessage());
@@ -179,14 +245,18 @@ public class MitarbeiterBereichController {
     @PostMapping("/verfuegbarkeit/neu")
     public String verfuegbarkeitHinzufuegen(
             @AuthenticationPrincipal UserDetails userDetails,
-            @RequestParam Integer wochentag,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime startUhrzeit,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime endUhrzeit,
+            @Valid VerfuegbarkeitRequest request,
+            BindingResult bindingResult,
             RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("fehler", "Bitte alle Felder ausfüllen.");
+            return "redirect:/mitarbeiter/verfuegbarkeit";
+        }
         try {
             Mitarbeiter mitarbeiter = getMitarbeiterProfil(userDetails);
             mitarbeiterService.verfuegbarkeitHinzufuegen(
-                mitarbeiter.getId(), wochentag, startUhrzeit, endUhrzeit);
+                mitarbeiter.getId(), request.getWochentag(),
+                request.getStartUhrzeit(), request.getEndUhrzeit());
             redirectAttributes.addFlashAttribute("erfolg", "Verfügbarkeit hinzugefügt!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("fehler", e.getMessage());
@@ -200,6 +270,13 @@ public class MitarbeiterBereichController {
             @PathVariable Integer vid,
             RedirectAttributes redirectAttributes) {
         try {
+            Mitarbeiter mitarbeiter = getMitarbeiterProfil(userDetails);
+            boolean gehoertMitarbeiter = mitarbeiterService.findVerfuegbarkeiten(mitarbeiter.getId())
+                .stream().anyMatch(v -> v.getId().equals(vid));
+            if (!gehoertMitarbeiter) {
+                redirectAttributes.addFlashAttribute("fehler", "Keine Berechtigung.");
+                return "redirect:/mitarbeiter/verfuegbarkeit";
+            }
             mitarbeiterService.verfuegbarkeitLoeschen(vid);
             redirectAttributes.addFlashAttribute("erfolg", "Verfügbarkeit gelöscht.");
         } catch (Exception e) {
@@ -220,18 +297,21 @@ public class MitarbeiterBereichController {
     @PostMapping("/profil")
     public String profilSpeichern(
             @AuthenticationPrincipal UserDetails userDetails,
-            @RequestParam String vorname,
-            @RequestParam String nachname,
-            @RequestParam(required = false) String telefon,
+            @Valid ProfilUpdateRequest request,
+            BindingResult bindingResult,
             RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("fehler", "Bitte Vor- und Nachname angeben.");
+            return "redirect:/mitarbeiter/profil";
+        }
         try {
             Benutzer benutzer = benutzerService.findByEmail(userDetails.getUsername()).orElseThrow();
-            benutzerService.profilAktualisieren(benutzer.getId(), vorname, nachname, telefon);
-            // Mitarbeiterprofil synchron halten
+            benutzerService.profilAktualisieren(benutzer.getId(),
+                request.getVorname(), request.getNachname(), request.getTelefon());
             Mitarbeiter mitarbeiter = getMitarbeiterProfil(userDetails);
-            mitarbeiter.setVorname(vorname);
-            mitarbeiter.setNachname(nachname);
-            mitarbeiter.setTelefon(telefon);
+            mitarbeiter.setVorname(request.getVorname());
+            mitarbeiter.setNachname(request.getNachname());
+            mitarbeiter.setTelefon(request.getTelefon());
             mitarbeiterService.speichern(mitarbeiter);
             redirectAttributes.addFlashAttribute("erfolg", "Profil gespeichert.");
         } catch (Exception e) {
@@ -252,7 +332,19 @@ public class MitarbeiterBereichController {
     public String handleKeinProfil(IllegalStateException ex, RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute("fehler",
             "Kein Mitarbeiterprofil verknüpft. Bitte einen Admin kontaktieren.");
-        return "redirect:/dashboard";
+        return "redirect:/kunden/dashboard";
+    }
+
+    /**
+     * Schützt CSV-Textfelder vor Formula-Injection (CSV-Injection / DDE-Injection).
+     */
+    private static String sanitizeCsvText(String value) {
+        if (value == null || value.isEmpty()) return "";
+        String s = value;
+        if ("=+-@\t\r".indexOf(s.charAt(0)) >= 0) {
+            s = "'" + s;
+        }
+        return "\"" + s.replace("\"", "\"\"") + "\"";
     }
 
     @GetMapping("/zeiterfassung/export")
@@ -262,7 +354,7 @@ public class MitarbeiterBereichController {
         java.util.List<com.projekt.buchungssystem.model.Zeiterfassung> eintraege =
             zeiterfassungService.findAlle(mitarbeiter);
 
-        StringBuilder csv = new StringBuilder("\uFEFF"); // BOM für Excel-Kompatibilität
+        StringBuilder csv = new StringBuilder("\uFEFF");
         csv.append("Datum,Von,Bis,Pause (Min.),Netto (h),Notiz,Manuell\n");
 
         for (com.projekt.buchungssystem.model.Zeiterfassung e : eintraege) {
@@ -272,23 +364,23 @@ public class MitarbeiterBereichController {
                                .toMinutes() - e.getPauseMinuten();
                 netto = min >= 0 ? String.format("%d:%02d", min / 60, min % 60) : "";
             }
-            String notiz = e.getNotiz() != null
-                ? "\"" + e.getNotiz().replace("\"", "\"\"") + "\"" : "";
             csv.append(e.getDatum()).append(",")
                .append(e.getStartUhrzeit()).append(",")
                .append(e.getEndUhrzeit() != null ? e.getEndUhrzeit() : "").append(",")
                .append(e.getPauseMinuten()).append(",")
                .append(netto).append(",")
-               .append(notiz).append(",")
+               .append(sanitizeCsvText(e.getNotiz())).append(",")
                .append(e.getManuellBearbeitet() ? "Ja" : "Nein").append("\n");
         }
 
         byte[] bytes = csv.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
         String filename = "zeiterfassung_" + mitarbeiter.getNachname()
             + "_" + java.time.LocalDate.now() + ".csv";
+        String encodedFilename = java.net.URLEncoder.encode(filename, java.nio.charset.StandardCharsets.UTF_8)
+            .replace("+", "%20");
 
         return org.springframework.http.ResponseEntity.ok()
-            .header("Content-Disposition", "attachment; filename=\"" + filename + "\"")
+            .header("Content-Disposition", "attachment; filename=\"zeiterfassung.csv\"; filename*=UTF-8''" + encodedFilename)
             .contentType(org.springframework.http.MediaType.parseMediaType("text/csv;charset=UTF-8"))
             .body(bytes);
     }

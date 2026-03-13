@@ -7,19 +7,30 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<main class="container">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h2 style="margin: 0;">
+<main class="container" id="main-content">
+    <div class="section-header">
+        <h2>
             Zeiterfassung –
             <span th:text="${mitarbeiter.vorname} + ' ' + ${mitarbeiter.nachname}"></span>
         </h2>
         <a th:href="@{/admin}" class="btn-secondary-dark">← Zurück</a>
     </div>
 
+    <!-- Jahres-Navigation -->
+    <div class="flex-gap-sm" style="margin-bottom: 1rem;">
+        <a th:href="@{/admin/mitarbeiter/{id}/zeiterfassung(id=${mitarbeiter.id},jahr=${anzeigeJahr - 1})}"
+           class="btn-secondary-dark">‹ [[${anzeigeJahr - 1}]]</a>
+        <span class="heading-count" style="align-self:center;">Jahr <strong th:text="${anzeigeJahr}"></strong></span>
+        <a th:if="${anzeigeJahr < #dates.year(#dates.createNow())}"
+           th:href="@{/admin/mitarbeiter/{id}/zeiterfassung(id=${mitarbeiter.id},jahr=${anzeigeJahr + 1})}"
+           class="btn-secondary-dark">[[${anzeigeJahr + 1}]] ›</a>
+    </div>
+
     <div class="card">
-        <p th:if="${eintraege.empty}" style="color: #999;">Keine Einträge vorhanden.</p>
+        <p th:if="${eintraege.empty}" class="text-muted">Keine Einträge vorhanden.</p>
         <table th:unless="${eintraege.empty}" class="table">
             <thead>
                 <tr>
@@ -39,35 +50,25 @@
                     <td th:text="${e.startUhrzeit}"></td>
                     <td>
                         <span th:if="${e.endUhrzeit != null}" th:text="${e.endUhrzeit}"></span>
-                        <span th:if="${e.endUhrzeit == null}" style="color:#27ae60;font-weight:600;">läuft</span>
+                        <span th:if="${e.endUhrzeit == null}" class="text-success">läuft</span>
                     </td>
                     <td th:text="${e.pauseMinuten} + ' Min.'"></td>
                     <td th:text="${e.nettoFormatiert}"></td>
                     <td th:text="${e.notiz} ?: '–'"></td>
                     <td>
-                        <span th:if="${e.manuellBearbeitet}"
-                              style="font-size:0.75rem;background:#f0e6ff;color:#8e44ad;padding:2px 6px;border-radius:4px;">
-                            manuell
-                        </span>
-                        <span th:unless="${e.manuellBearbeitet}"
-                              style="font-size:0.75rem;color:#999;">
-                            Stempel
-                        </span>
+                        <span th:if="${e.manuellBearbeitet}" class="manuell-badge">manuell</span>
+                        <span th:unless="${e.manuellBearbeitet}" class="badge-stempel">Stempel</span>
                     </td>
-                    <td style="white-space:nowrap; display:flex; gap:4px;">
-                        <a th:href="@{'/admin/zeiterfassung/' + ${e.id} + '/bearbeiten'(mitarbeiterId=${mitarbeiter.id})}"
-                           style="font-size:0.75rem;background:#3498db;color:#fff;padding:2px 8px;border-radius:4px;text-decoration:none;">
-                            Bearbeiten
-                        </a>
-                        <form th:action="@{'/admin/zeiterfassung/' + ${e.id} + '/loeschen'}" method="post"
-                              style="display:inline;">
-                            <input type="hidden" name="mitarbeiterId" th:value="${mitarbeiter.id}">
-                            <button type="submit"
-                                    data-confirm="Eintrag wirklich löschen?"
-                                    style="font-size:0.75rem;background:#e74c3c;color:#fff;border:none;padding:2px 8px;border-radius:4px;cursor:pointer;">
-                                Löschen
-                            </button>
-                        </form>
+                    <td>
+                        <div class="flex-actions">
+                            <a th:href="@{'/admin/zeiterfassung/' + ${e.id} + '/bearbeiten'(mitarbeiterId=${mitarbeiter.id})}"
+                               class="btn-primary-sm">Bearbeiten</a>
+                            <form th:action="@{'/admin/zeiterfassung/' + ${e.id} + '/loeschen'}" method="post">
+                                <input type="hidden" name="mitarbeiterId" th:value="${mitarbeiter.id}">
+                                <button type="submit" class="btn-danger-sm"
+                                        data-confirm="Eintrag wirklich löschen?">Löschen</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             </tbody>

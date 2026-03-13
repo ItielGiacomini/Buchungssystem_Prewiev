@@ -7,15 +7,16 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<main class="container">
+<main class="container" id="main-content">
     <div class="error-page">
         <div class="error-code">500</div>
         <h2>Interner Serverfehler</h2>
         <p>Es ist ein unerwarteter Fehler aufgetreten. Bitte versuchen Sie es später erneut.</p>
         <a th:href="@{/}" class="btn-primary">Zur Startseite</a>
-        <a th:href="@{/dashboard}" class="btn-secondary-dark" style="margin-left:1rem;">Zum Dashboard</a>
+        <a th:href="@{/kunden/dashboard}" class="btn-secondary-dark" style="margin-left:1rem;">Zum Dashboard</a>
     </div>
 </main>
 

@@ -7,9 +7,10 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<main class="container">
+<main class="container" id="main-content">
     <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
     <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
 
@@ -27,23 +28,23 @@
         <table class="table">
             <tbody>
                 <tr>
-                    <td style="color:#888;width:160px;">Name</td>
+                    <td class="detail-label">Name</td>
                     <td th:text="${mitarbeiter.vorname} + ' ' + ${mitarbeiter.nachname}"></td>
                 </tr>
                 <tr>
-                    <td style="color:#888;">E-Mail</td>
+                    <td class="detail-label">E-Mail</td>
                     <td th:text="${mitarbeiter.email}"></td>
                 </tr>
                 <tr>
-                    <td style="color:#888;">Telefon</td>
+                    <td class="detail-label">Telefon</td>
                     <td th:text="${mitarbeiter.telefon} ?: '–'"></td>
                 </tr>
                 <tr>
-                    <td style="color:#888;">Status</td>
+                    <td class="detail-label">Status</td>
                     <td th:text="${mitarbeiter.aktiv} ? 'Aktiv' : 'Inaktiv'"></td>
                 </tr>
                 <tr>
-                    <td style="color:#888;">Beschäftigung</td>
+                    <td class="detail-label">Beschäftigung</td>
                     <td th:text="${mitarbeiter.beschaeftigung != null ? (mitarbeiter.beschaeftigung.name() == 'VOLLZEIT' ? 'Vollzeit' : 'Teilzeit') : '–'}"></td>
                 </tr>
             </tbody>
@@ -54,8 +55,8 @@
     <div class="card">
         <div class="section-header">
             <h2>Login-Account</h2>
-            <span th:if="${mitarbeiter.benutzerAccount != null}" style="color:#27ae60;font-weight:600;">✓ Konto aktiv</span>
-            <span th:if="${mitarbeiter.benutzerAccount == null}" style="color:#999;">✗ Kein Konto</span>
+            <span th:if="${mitarbeiter.benutzerAccount != null}" class="text-success">✓ Konto aktiv</span>
+            <span th:if="${mitarbeiter.benutzerAccount == null}" class="text-muted">✗ Kein Konto</span>
         </div>
 
         <!-- Konto existiert -->
@@ -187,17 +188,17 @@
                     <td th:text="${e.startUhrzeit}"></td>
                     <td>
                         <span th:if="${e.endUhrzeit != null}" th:text="${e.endUhrzeit}"></span>
-                        <span th:if="${e.endUhrzeit == null}" style="color:#27ae60;font-weight:600;">läuft</span>
+                        <span th:if="${e.endUhrzeit == null}" class="text-success">läuft</span>
                     </td>
                     <td th:text="${e.pauseMinuten} + ' Min.'"></td>
                     <td class="netto-stunden" th:text="${e.nettoFormatiert}"></td>
                     <td th:text="${e.notiz} ?: '–'"></td>
                     <td>
                         <span th:if="${e.manuellBearbeitet}" class="manuell-badge">manuell</span>
-                        <span th:unless="${e.manuellBearbeitet}" style="font-size:0.75rem;color:#999;">Stempel</span>
+                        <span th:unless="${e.manuellBearbeitet}" class="badge-stempel">Stempel</span>
                     </td>
-                    <td style="white-space:nowrap;">
-                        <div style="display:flex;gap:4px;">
+                    <td>
+                        <div class="flex-actions">
                             <a th:href="@{'/admin/zeiterfassung/' + ${e.id} + '/bearbeiten'(mitarbeiterId=${mitarbeiter.id})}"
                                class="btn-primary-sm">Bearbeiten</a>
                             <form th:action="@{'/admin/zeiterfassung/' + ${e.id} + '/loeschen'}" method="post">
@@ -214,25 +215,25 @@
     </div>
 
     <!-- ── 5. Gefahrenzone ── -->
-    <div class="card" style="border: 1px solid #e74c3c;">
+    <div class="card card-danger">
         <div class="section-header">
-            <h2 style="color: #e74c3c;">Gefahrenzone</h2>
+            <h2 class="text-danger">Gefahrenzone</h2>
         </div>
 
         <!-- Aktiv → Deaktivieren -->
         <form th:if="${mitarbeiter.aktiv}"
               th:action="@{/admin/mitarbeiter/{id}/deaktivieren(id=${mitarbeiter.id})}" method="post">
-            <p style="color:#666;margin-bottom:1rem;">
+            <p class="text-muted">
                 Deaktivierte Mitarbeiter können nicht mehr für neue Buchungen ausgewählt werden.
                 Zur Bestätigung bitte den Admin-PIN eingeben.
             </p>
-            <div style="display:flex;gap:0.8rem;align-items:flex-end;flex-wrap:wrap;">
-                <div class="form-group" style="margin:0;">
-                    <label for="pinDeakt" style="font-size:0.85rem;">Admin-PIN</label>
+            <div class="form-inline">
+                <div class="form-group">
+                    <label for="pinDeakt">Admin-PIN</label>
                     <input type="password" id="pinDeakt" name="pin" required
-                           placeholder="••••" style="width:110px;">
+                           placeholder="••••" class="input-narrow">
                 </div>
-                <button type="submit" class="btn-danger-sm" style="padding:0.5rem 1rem;">
+                <button type="submit" class="btn-danger-sm">
                     Mitarbeiter deaktivieren
                 </button>
             </div>
@@ -241,17 +242,17 @@
         <!-- Inaktiv → Aktivieren -->
         <form th:unless="${mitarbeiter.aktiv}"
               th:action="@{/admin/mitarbeiter/{id}/aktivieren(id=${mitarbeiter.id})}" method="post">
-            <p style="color:#666;margin-bottom:1rem;">
+            <p class="text-muted">
                 Dieser Mitarbeiter ist derzeit <strong>inaktiv</strong>.
                 Zur Reaktivierung bitte den Admin-PIN eingeben.
             </p>
-            <div style="display:flex;gap:0.8rem;align-items:flex-end;flex-wrap:wrap;">
-                <div class="form-group" style="margin:0;">
-                    <label for="pinAkt" style="font-size:0.85rem;">Admin-PIN</label>
+            <div class="form-inline">
+                <div class="form-group">
+                    <label for="pinAkt">Admin-PIN</label>
                     <input type="password" id="pinAkt" name="pin" required
-                           placeholder="••••" style="width:110px;">
+                           placeholder="••••" class="input-narrow">
                 </div>
-                <button type="submit" class="btn-primary" style="padding:0.5rem 1rem;background:#27ae60;">
+                <button type="submit" class="btn-primary btn-green">
                     Mitarbeiter aktivieren
                 </button>
             </div>

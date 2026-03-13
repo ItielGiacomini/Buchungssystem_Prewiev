@@ -7,16 +7,17 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<main class="container">
+<main class="container" id="main-content">
     <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
     <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
 
     <div class="form-card">
         <h2>Passwort ändern</h2>
 
-        <form th:action="@{/profil/passwort}" method="post">
+        <form th:action="@{/kunden/profil/passwort}" method="post">
             <div class="form-group">
                 <label for="altesPasswort">Aktuelles Passwort</label>
                 <input type="password" id="altesPasswort" name="altesPasswort" required placeholder="••••••••">

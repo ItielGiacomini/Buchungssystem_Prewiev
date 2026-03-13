@@ -7,9 +7,10 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<main class="container">
+<main class="container" id="main-content">
     <div class="form-card">
         <h2>Konto erstellen</h2>
 
@@ -19,28 +20,33 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="vorname">Vorname</label>
-                    <input type="text" id="vorname" name="vorname" required placeholder="Max">
+                    <input type="text" id="vorname" name="vorname" required
+                           autocomplete="given-name" placeholder="Max">
                 </div>
                 <div class="form-group">
                     <label for="nachname">Nachname</label>
-                    <input type="text" id="nachname" name="nachname" required placeholder="Mustermann">
+                    <input type="text" id="nachname" name="nachname" required
+                           autocomplete="family-name" placeholder="Mustermann">
                 </div>
             </div>
             <div class="form-group">
                 <label for="email">E-Mail</label>
-                <input type="email" id="email" name="email" required placeholder="ihre@email.de">
+                <input type="email" id="email" name="email" required
+                       autocomplete="email" placeholder="ihre@email.de">
             </div>
             <div class="form-group">
                 <label for="telefon">Telefon (optional)</label>
-                <input type="tel" id="telefon" name="telefon" placeholder="+49 123 456789">
+                <input type="tel" id="telefon" name="telefon"
+                       autocomplete="tel" placeholder="+49 123 456789">
             </div>
             <div class="form-group">
                 <label for="passwort">Passwort</label>
-                <input type="password" id="passwort" name="passwort" required placeholder="Mindestens 8 Zeichen">
+                <input type="password" id="passwort" name="passwort" required
+                       autocomplete="new-password" placeholder="Mindestens 8 Zeichen">
             </div>
-            <div class="form-group" style="margin-top: 1rem;">
-                <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;">
-                    <input type="checkbox" name="datenschutzAkzeptiert" required style="margin-top: 3px; flex-shrink: 0;">
+            <div class="form-check-group">
+                <label class="form-check-label" for="datenschutzAkzeptiert">
+                    <input class="form-check-input" type="checkbox" id="datenschutzAkzeptiert" name="datenschutzAkzeptiert" required>
                     <span>Ich habe die <a th:href="@{/datenschutz}" target="_blank">Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner personenbezogenen Daten einverstanden.</span>
                 </label>
             </div>

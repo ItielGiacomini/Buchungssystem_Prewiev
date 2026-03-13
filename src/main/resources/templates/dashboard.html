@@ -4,81 +4,220 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard – Buchungssystem</title>
+    <title>Mein Dashboard – Buchungssystem</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<main class="container">
-    <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
-    <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
+<!-- Willkommens-Banner -->
+<section class="dash-hero">
+    <div class="dash-hero-inner">
+        <div>
+            <h1><span th:text="${begruessung}">Guten Tag</span>, <span th:text="${benutzer.vorname}">Max</span>!</h1>
+            <p>Hier sehen Sie alle Ihre Termine auf einen Blick.</p>
+        </div>
+        <a th:href="@{/kunden/buchungen/neu}" class="btn-primary btn-lg dash-hero-btn">+ Neuer Termin</a>
+    </div>
+</section>
 
-    <div class="dashboard-header">
-        <h1>Willkommen, <span th:text="${benutzer.vorname}"></span>!</h1>
-        <p>Hier sehen Sie alle Ihre Buchungen.</p>
+<main class="container" id="main-content">
+    <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
+    <div th:if="${fehler}" class="alert alert-error"   th:text="${fehler}"></div>
+
+    <!-- Quick-Stats -->
+    <div class="stats-grid" style="margin-top:1.5rem;">
+        <div class="stat-card stat-filter-btn" data-filter="geplant" role="button" tabindex="0"
+             aria-label="Geplante Buchungen anzeigen" title="Klicken zum Filtern">
+            <span class="stat-icon" aria-hidden="true">📋</span>
+            <div class="stat-number" th:text="${statGeplant}">0</div>
+            <div class="stat-label">Geplante Buchungen</div>
+        </div>
+        <div class="stat-card stat-yellow stat-filter-btn" data-filter="ausstehend" role="button" tabindex="0"
+             aria-label="Ausstehende Buchungen anzeigen" title="Klicken zum Filtern">
+            <span class="stat-icon" aria-hidden="true">⏳</span>
+            <div class="stat-number" th:text="${statAusstehend}">0</div>
+            <div class="stat-label">Ausstehend</div>
+        </div>
+        <div class="stat-card stat-green stat-filter-btn" data-filter="bestaetigt" role="button" tabindex="0"
+             aria-label="Bestätigte Buchungen anzeigen" title="Klicken zum Filtern">
+            <span class="stat-icon" aria-hidden="true">✅</span>
+            <div class="stat-number" th:text="${statBestaetigt}">0</div>
+            <div class="stat-label">Bestätigt</div>
+        </div>
     </div>
 
-    <!-- Buchungen Tabelle -->
-    <div class="card">
-        <h2>Meine Buchungen</h2>
+    <!-- Nächster Termin -->
+    <div th:if="${naechsteBuchung != null}" class="naechster-wrapper">
+        <h2 class="naechster-heading">Nächster Termin</h2>
+        <a th:href="@{/kunden/buchungen/{id}(id=${naechsteBuchung.id})}" class="naechster-card">
+            <div class="naechster-datum-block">
+                <span class="naechster-tag"   th:text="${naechsteTag}">15</span>
+                <span class="naechster-monat" th:text="${naechsteMonat}">Mär</span>
+                <span class="naechster-jahr"  th:text="${naechsteJahr}">2026</span>
+            </div>
+            <div class="naechster-info">
+                <div class="naechster-service" th:text="${naechsteBuchung.dienstleistungName}">Dienstleistung</div>
+                <div class="naechster-uhrzeit">
+                    <span aria-hidden="true">🕐</span>
+                    <span th:text="${naechsteBuchung.startUhrzeit} + ' – ' + ${naechsteBuchung.endUhrzeit}">09:00 – 10:00</span>
+                </div>
+                <div class="naechster-ma">
+                    <span aria-hidden="true">👤</span>
+                    <span th:text="${naechsteBuchung.mitarbeiterVorname} + ' ' + ${naechsteBuchung.mitarbeiterNachname}">Name</span>
+                </div>
+            </div>
+            <span th:class="'status-badge status-' + ${naechsteBuchung.anzeigeStatus}"
+                  th:text="${naechsteBuchung.anzeigeStatusLabel}"></span>
+        </a>
+    </div>
 
-        <div th:if="${buchungen.empty}" class="empty-state">
-            <p>Sie haben noch keine Buchungen.</p>
-            <a th:href="@{/buchungen/neu}" class="btn-primary">Ersten Termin buchen</a>
+    <!-- Alle Buchungen -->
+    <div class="card card-flush">
+        <div class="section-header">
+            <div class="section-header-group">
+                <button class="btn-filter-reset" id="btnFilterReset" type="button"
+                        aria-label="Alle Buchungen anzeigen">Alle anzeigen</button>
+                <h2>Alle Buchungen
+                    <span th:if="${!buchungen.empty}" class="heading-count"
+                          th:text="'(' + ${buchungen.size()} + ')'"></span>
+                </h2>
+            </div>
+            <a th:href="@{/kunden/buchungen/neu}" class="btn-primary">+ Neuer Termin</a>
         </div>
 
-        <table th:unless="${buchungen.empty}" class="table">
-            <thead>
-                <tr>
-                    <th>Datum</th>
-                    <th>Uhrzeit</th>
-                    <th>Dienstleistung</th>
-                    <th>Mitarbeiter</th>
-                    <th>Status</th>
-                    <th>Aktion</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="buchung : ${buchungen}">
-                    <td>
-                        <a th:href="@{/buchungen/{id}(id=${buchung.id})}"
-                            th:text="${#temporals.format(buchung.datum, 'dd.MM.yyyy')}"
-                            style="color: #3498db; text-decoration: none;">
-                        </a>
-                    </td>
-                    <!--  <td th:text="${buchung.datum}"></td> --> <!--Zeitweilig ändern: Versuch die Datumsantzeige zu verlinken-->
-                    <td th:text="${buchung.startUhrzeit} + ' – ' + ${buchung.endUhrzeit}"></td>
-                    <td th:text="${buchung.dienstleistung.name}"></td>
-                    <td th:text="${buchung.mitarbeiter.vorname} + ' ' + ${buchung.mitarbeiter.nachname}"></td>
-                    <td>
-                        <span class="badge"
-                              th:classappend="${buchung.status.name() == 'BESTAETIGT'} ? 'badge-green' :
-                                             (${buchung.status.name() == 'STORNIERT'} ? 'badge-red' : 'badge-yellow')"
-                              th:text="${buchung.status}">
-                        </span>
-                    </td>
-                    <td>
-                        <form th:if="${buchung.status.name() != 'STORNIERT' && buchung.status.name() != 'ABGESCHLOSSEN'}"
-                              th:action="@{/buchungen/{id}/stornieren(id=${buchung.id})}" method="post"
-                              data-confirm="Buchung wirklich stornieren?">
-                            <button type="submit" class="btn-danger-sm">Stornieren</button>
-                        </form>
-                        <span th:if="${buchung.status.name() == 'STORNIERT'}" class="text-muted">–</span>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+        <!-- Leer-Zustand -->
+        <div th:if="${buchungen.empty}" class="dash-empty">
+            <span class="dash-empty-icon" aria-hidden="true">🗓️</span>
+            <p class="dash-empty-title">Noch keine Buchungen</p>
+            <p class="dash-empty-sub">Buchen Sie jetzt Ihren ersten Termin – schnell und einfach.</p>
+            <a th:href="@{/kunden/buchungen/neu}" class="btn-primary">Ersten Termin buchen</a>
+        </div>
+
+        <!-- Buchungs-Tabelle -->
+        <div class="table-scroll" th:unless="${buchungen.empty}">
+            <table class="table" id="buchungsTabelle">
+                <thead>
+                    <tr>
+                        <th>Datum &amp; Uhrzeit</th>
+                        <th>Dienstleistung</th>
+                        <th>Mitarbeiter</th>
+                        <th>Status</th>
+                        <th>Aktion</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="buchung : ${buchungen}" th:attr="data-status=${buchung.anzeigeStatus}">
+                        <td>
+                            <span class="table-date" th:text="${#temporals.format(buchung.datum, 'dd.MM.yyyy')}"></span>
+                            <div class="text-meta"
+                                 th:text="${buchung.startUhrzeit} + ' – ' + ${buchung.endUhrzeit}"></div>
+                        </td>
+                        <td th:text="${buchung.dienstleistungName}"></td>
+                        <td th:text="${buchung.mitarbeiterVorname} + ' ' + ${buchung.mitarbeiterNachname}"></td>
+                        <td>
+                            <span th:class="'status-badge status-' + ${buchung.anzeigeStatus}"
+                                  th:text="${buchung.anzeigeStatusLabel}"></span>
+                        </td>
+                        <td>
+                            <div class="flex-actions">
+                                <a th:if="${buchung.anzeigeStatus == 'ausstehend'}"
+                                   th:href="@{/kunden/buchungen/{id}/bearbeiten(id=${buchung.id})}"
+                                   class="btn-table-edit">Bearbeiten</a>
+                                <a th:unless="${buchung.anzeigeStatus == 'ausstehend'}"
+                                   th:href="@{/kunden/buchungen/{id}(id=${buchung.id})}"
+                                   class="btn-table-detail">Details</a>
+                                <form th:if="${buchung.statusName != 'STORNIERT'
+                                              && buchung.statusName != 'ABGESCHLOSSEN'
+                                              && buchung.statusName != 'AUSGEFALLEN'}"
+                                      th:action="@{/kunden/buchungen/{id}/stornieren(id=${buchung.id})}" method="post"
+                                      data-confirm="Buchung wirklich stornieren?">
+                                    <button type="submit" class="btn-table-danger">Stornieren</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="filter-leer-hinweis" id="filterLeerHinweis" style="display:none;">
+                Keine Buchungen für diesen Filter vorhanden.
+            </p>
+        </div>
     </div>
+
 </main>
+
 <footer class="footer">
-    <p>
-        <a th:href="@{/impressum}">Impressum</a> |
-        <a th:href="@{/datenschutz}">Datenschutz</a> |
+    <div class="footer-brand">Buchungssystem</div>
+    <div class="footer-links">
+        <a th:href="@{/impressum}">Impressum</a>
+        <a th:href="@{/datenschutz}">Datenschutz</a>
         <a th:href="@{/agb}">AGB</a>
-    </p>
+    </div>
+    <div class="footer-copy">&copy; <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2026</span> Buchungssystem. Alle Rechte vorbehalten.</div>
 </footer>
-<script th:src="@{/js/confirm.js}"></script>
+<script th:src="@{/js/confirm.js}" defer></script>
+<script>
+(function () {
+    'use strict';
+    const tabelle = document.getElementById('buchungsTabelle');
+    if (!tabelle) return;
+
+    const reihen = Array.from(tabelle.querySelectorAll('tbody tr'));
+    const btnReset = document.getElementById('btnFilterReset');
+    const hinweis  = document.getElementById('filterLeerHinweis');
+    const cards    = Array.from(document.querySelectorAll('.stat-filter-btn[data-filter]'));
+
+    // Welche anzeigeStatus gelten als "geplant"
+    const GEPLANT = new Set(['ausstehend', 'bestaetigt', 'heute', 'laueft']);
+
+    let aktuellerFilter = null;
+
+    function applyFilter(filter) {
+        aktuellerFilter = filter;
+
+        let sichtbar = 0;
+        reihen.forEach(function (tr) {
+            const status = tr.dataset.status || '';
+            let zeigen;
+            if (!filter) {
+                zeigen = true;
+            } else if (filter === 'geplant') {
+                zeigen = GEPLANT.has(status);
+            } else {
+                zeigen = status === filter;
+            }
+            tr.style.display = zeigen ? '' : 'none';
+            if (zeigen) sichtbar++;
+        });
+
+        hinweis.style.display = sichtbar === 0 ? '' : 'none';
+
+        // Karten-Highlight
+        cards.forEach(function (c) {
+            c.classList.toggle('filter-aktiv', c.dataset.filter === filter);
+        });
+
+        // Reset-Button aktivieren wenn Filter gesetzt
+        btnReset.classList.toggle('filter-aktiv', !!filter);
+    }
+
+    // Karten als Filter-Buttons
+    cards.forEach(function (card) {
+        card.addEventListener('click', function () {
+            const f = card.dataset.filter;
+            applyFilter(aktuellerFilter === f ? null : f);
+        });
+        card.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+        });
+    });
+
+    // Reset
+    btnReset.addEventListener('click', function () { applyFilter(null); });
+}());
+</script>
 <div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
 </body>
 </html>

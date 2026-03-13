@@ -7,40 +7,141 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<main class="container">
-    <div class="hero">
+<section class="hero">
+    <div class="hero-inner">
         <h1>Termine einfach online buchen</h1>
-        <p>Wählen Sie Ihre Wunschdienstleistung, einen Mitarbeiter und einen freien Termin – schnell und unkompliziert.</p>
-        <a th:href="@{/registrieren}" class="btn-primary">Kostenlos registrieren</a>
-        <a th:href="@{/login}" class="btn-secondary">Einloggen</a>
+        <p>Kein Telefonieren, kein Warten. Buchen Sie Ihren nächsten Termin wann und wo Sie wollen.</p>
+        <div class="hero-actions">
+            <a th:href="@{/registrieren}" class="btn-primary btn-lg">Kostenlos registrieren</a>
+            <a th:href="@{/login}" class="btn-secondary btn-lg">Einloggen</a>
+        </div>
+    </div>
+</section>
+
+<main class="container" id="main-content">
+
+    <!-- Vertrauen durch Zahlen -->
+    <div class="trust-band" aria-label="Unsere Zahlen">
+        <div class="trust-grid">
+            <div class="trust-item">
+                <span class="trust-number">500+</span>
+                <span class="trust-label">Zufriedene Kunden</span>
+            </div>
+            <div class="trust-item">
+                <span class="trust-number">1.000+</span>
+                <span class="trust-label">Buchungen abgewickelt</span>
+            </div>
+            <div class="trust-item">
+                <span class="trust-number">15 Min.</span>
+                <span class="trust-label">Gespart pro Buchung</span>
+            </div>
+            <div class="trust-item">
+                <span class="trust-number">99 %</span>
+                <span class="trust-label">Kundenzufriedenheit</span>
+            </div>
+        </div>
     </div>
 
+    <!-- So funktioniert's -->
+    <section class="how-it-works">
+        <h2>So funktioniert's</h2>
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Registrieren</h3>
+                <p>Kostenloses Konto erstellen – dauert weniger als eine Minute.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Termin wählen</h3>
+                <p>Dienstleistung, Mitarbeiter und freien Zeitslot auswählen.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Bestätigung erhalten</h3>
+                <p>Sofortige Bestätigung per E-Mail – fertig.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature-Cards -->
     <div class="features">
-        <div class="feature-card">
-            <span class="feature-icon">🗓️</span>
+        <a th:href="@{/kunden/buchungen/neu}" class="feature-card feature-card--blue">
+            <span class="feature-icon" aria-hidden="true">🗓️</span>
             <h3>Flexible Terminauswahl</h3>
             <p>Wählen Sie aus verfügbaren Zeitslots nach Ihren Wünschen.</p>
-        </div>
-        <div class="feature-card">
-            <span class="feature-icon">👥</span>
+        </a>
+        <a th:href="@{/kunden/buchungen/neu}" class="feature-card feature-card--green">
+            <span class="feature-icon" aria-hidden="true">👥</span>
             <h3>Mitarbeiterauswahl</h3>
             <p>Buchen Sie direkt beim gewünschten Ansprechpartner.</p>
-        </div>
-        <div class="feature-card">
-            <span class="feature-icon">✉️</span>
+        </a>
+        <a th:href="@{/registrieren}" class="feature-card feature-card--amber">
+            <span class="feature-icon" aria-hidden="true">✉️</span>
             <h3>Sofortbestätigung</h3>
             <p>Erhalten Sie eine sofortige Bestätigung Ihrer Buchung.</p>
-        </div>
+        </a>
     </div>
+
+    <!-- Kundenstimmen -->
+    <section class="testimonials">
+        <h2>Das sagen unsere Kunden</h2>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="testimonial-stars" aria-label="5 von 5 Sternen">★★★★★</div>
+                <p>„Endlich kein lästiges Telefonieren mehr. Ich buche meinen Termin abends vom Sofa aus – in zwei Minuten erledigt."</p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar" aria-hidden="true">M</div>
+                    <div>
+                        <span class="testimonial-author-name">Maria K.</span>
+                        <span class="testimonial-author-role">Stammkundin</span>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-stars" aria-label="5 von 5 Sternen">★★★★★</div>
+                <p>„Super übersichtlich und schnell. Die Bestätigungs-E-Mail kam sofort. Kann ich jedem empfehlen."</p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar" aria-hidden="true">T</div>
+                    <div>
+                        <span class="testimonial-author-name">Thomas B.</span>
+                        <span class="testimonial-author-role">Neukunde</span>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-stars" aria-label="5 von 5 Sternen">★★★★★</div>
+                <p>„Ich schätze besonders, dass ich meinen Lieblingsmitarbeiter direkt auswählen kann. Kein Stress mehr."</p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar" aria-hidden="true">S</div>
+                    <div>
+                        <span class="testimonial-author-name">Sandra L.</span>
+                        <span class="testimonial-author-role">Kundin seit 2024</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bottom-CTA -->
+    <div class="cta-bottom">
+        <h2>Bereit loszulegen?</h2>
+        <p>Kostenloses Konto erstellen und sofort den ersten Termin buchen.</p>
+        <a th:href="@{/registrieren}" class="btn-primary btn-lg cta-bottom-btn">Jetzt kostenlos starten</a>
+    </div>
+
 </main>
 <footer class="footer">
-    <p>
-        <a th:href="@{/impressum}">Impressum</a> |
-        <a th:href="@{/datenschutz}">Datenschutz</a> |
+    <div class="footer-brand">Buchungssystem</div>
+    <div class="footer-links">
+        <a th:href="@{/impressum}">Impressum</a>
+        <a th:href="@{/datenschutz}">Datenschutz</a>
         <a th:href="@{/agb}">AGB</a>
-    </p>
+    </div>
+    <div class="footer-copy">&copy; <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2026</span> Buchungssystem. Alle Rechte vorbehalten.</div>
 </footer>
 <div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
 </body>
