@@ -13,13 +13,14 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<main class="container">
+<main class="container" id="main-content">
     <div class="card">
         <h1>Datenschutzerklärung</h1>
         <!-- [ANPASSEN] Datum der letzten Aktualisierung -->
-        <p style="color:#999; font-size:0.85rem;">Stand: Januar 2025</p>
+        <p class="text-muted">Stand: Januar 2025</p>
 
         <!-- ══════════════════════════════════════════ -->
         <h3>1. Verantwortlicher</h3>

@@ -3,104 +3,126 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buchungsdetails – Buchungssystem</title>
+    <title>Buchungsdetail – Buchungssystem</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<main class="container">
+<!-- Seiten-Hero -->
+<section class="page-hero">
+    <div class="page-hero-inner">
+        <div>
+            <div class="page-hero-meta">Buchungsdetail</div>
+            <h1 th:text="${buchung.dienstleistungName}">Dienstleistung</h1>
+            <p>
+                <span th:text="${#temporals.format(buchung.datum, 'dd.MM.yyyy')}"></span>
+                &nbsp;·&nbsp;
+                <span th:text="${buchung.startUhrzeit} + ' – ' + ${buchung.endUhrzeit}"></span>
+                &nbsp;·&nbsp;
+                <span th:text="${buchung.mitarbeiterVorname} + ' ' + ${buchung.mitarbeiterNachname}"></span>
+            </p>
+        </div>
+        <span th:class="'status-badge status-hero status-' + ${buchung.anzeigeStatus}"
+              th:text="${buchung.anzeigeStatusLabel}"></span>
+    </div>
+</section>
+
+<main class="container" id="main-content">
     <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
-    <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
+    <div th:if="${fehler}" class="alert alert-error"   th:text="${fehler}"></div>
 
-    <div class="card">
-        <h2>Buchungsdetails</h2>
+    <!-- Detail-Karte -->
+    <div class="card buchung-detail-card">
+        <dl class="detail-grid">
+            <dt>Dienstleistung</dt>
+            <dd th:text="${buchung.dienstleistungName}"></dd>
 
-        <table class="detail-table">
-            <tr>
-                <td class="detail-label">Dienstleistung</td>
-                <td th:text="${buchung.dienstleistung.name}"></td>
-            </tr>
-            <tr>
-                <td class="detail-label">Mitarbeiter</td>
-                <td th:text="${buchung.mitarbeiter.vorname} + ' ' + ${buchung.mitarbeiter.nachname}"></td>
-            </tr>
-            <tr>
-                <td class="detail-label">Datum</td>
-                <td th:text="${#temporals.format(buchung.datum, 'dd.MM.yyyy')}"></td>
-            </tr>
-            <tr>
-                <td class="detail-label">Uhrzeit</td>
-                <td th:text="${buchung.startUhrzeit} + ' – ' + ${buchung.endUhrzeit}"></td>
-            </tr>
-            <tr>
-                <td class="detail-label">Preis</td>
-                <td th:text="${buchung.dienstleistung.preis} + ' €'"></td>
-            </tr>
-            <tr>
-                <td class="detail-label">Status</td>
-                <td>
-                    <span class="badge"
-                          th:classappend="${buchung.status.name() == 'BESTAETIGT'} ? 'badge-green' :
-                                         (${buchung.status.name() == 'STORNIERT'} ? 'badge-red' : 'badge-yellow')"
-                          th:text="${buchung.status}">
-                    </span>
-                </td>
-            </tr>
-            <tr th:if="${buchung.notizen != null and !buchung.notizen.isEmpty()}">
-                <td class="detail-label">Notizen</td>
-                <td th:text="${buchung.notizen}"></td>
-            </tr>
-            <tr>
-                <td class="detail-label">Erstellt am</td>
-                <td th:text="${buchung.erstelltAm}"></td>
-            </tr>
-        </table>
+            <dt>Mitarbeiter</dt>
+            <dd th:text="${buchung.mitarbeiterVorname} + ' ' + ${buchung.mitarbeiterNachname}"></dd>
 
-        <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
-            <a th:href="@{/dashboard}" class="btn-secondary-dark">← Zurück</a>
-            <form th:if="${buchung.status.name() != 'STORNIERT' && buchung.status.name() != 'ABGESCHLOSSEN'}"
-                  th:action="@{/buchungen/{id}/stornieren(id=${buchung.id})}" method="post"
-                  onsubmit="return confirm('Buchung wirklich stornieren?')">
-                <button type="submit" class="btn-danger-sm" style="padding: 0.7rem 1.5rem; font-size: 1rem;">
-                    Buchung stornieren
-                </button>
+            <dt>Datum</dt>
+            <dd th:text="${#temporals.format(buchung.datum, 'EEEE, dd. MMMM yyyy', new java.util.Locale('de'))}"></dd>
+
+            <dt>Uhrzeit</dt>
+            <dd th:text="${buchung.startUhrzeit} + ' – ' + ${buchung.endUhrzeit} + ' Uhr'"></dd>
+
+            <dt>Preis</dt>
+            <dd th:text="${#numbers.formatDecimal(buchung.dienstleistungPreis, 1, 2)} + ' €'"></dd>
+
+            <dt>Status</dt>
+            <dd>
+                <span th:class="'status-badge status-' + ${buchung.anzeigeStatus}"
+                      th:text="${buchung.anzeigeStatusLabel}"></span>
+            </dd>
+
+            <dt th:if="${buchung.notizen != null and !buchung.notizen.isEmpty()}">Notizen</dt>
+            <dd th:if="${buchung.notizen != null and !buchung.notizen.isEmpty()}"
+                th:text="${buchung.notizen}" class="detail-notizen"></dd>
+
+            <dt>Erstellt am</dt>
+            <dd th:text="${#temporals.format(buchung.erstelltAm, 'dd.MM.yyyy, HH:mm')} + ' Uhr'"></dd>
+        </dl>
+
+        <div class="detail-actions">
+            <a th:href="@{/kunden/dashboard}" class="btn-secondary-dark">← Zurück zum Dashboard</a>
+            <form th:if="${buchung.statusName != 'STORNIERT'
+                          && buchung.statusName != 'ABGESCHLOSSEN'
+                          && buchung.statusName != 'AUSGEFALLEN'}"
+                  th:action="@{/kunden/buchungen/{id}/stornieren(id=${buchung.id})}" method="post"
+                  data-confirm="Buchung wirklich stornieren?">
+                <button type="submit" class="btn-danger">Buchung stornieren</button>
             </form>
         </div>
     </div>
 
     <!-- Status-Verlauf -->
-    <div class="card">
-        <h2>Status-Verlauf</h2>
-        <div th:if="${logs.empty}" class="text-muted">Kein Status-Verlauf vorhanden.</div>
-        <table th:unless="${logs.empty}" class="table">
-            <thead>
-                <tr>
-                    <th>Datum</th>
-                    <th>Alter Status</th>
-                    <th>Neuer Status</th>
-                    <th>Kommentar</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="log : ${logs}">
-                    <td th:text="${log.geaendertAm}"></td>
-                    <td th:text="${log.alterStatus != null ? log.alterStatus : '–'}"></td>
-                    <td th:text="${log.neuerStatus}"></td>
-                    <td th:text="${log.kommentar != null ? log.kommentar : '–'}"></td>
-                </tr>
-            </tbody>
-        </table>
+    <div class="card card-flush" th:if="${!buchung.logs.empty}">
+        <h2 class="verlauf-heading">Status-Verlauf</h2>
+        <div class="table-scroll">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Zeitpunkt</th>
+                        <th>Von</th>
+                        <th>Nach</th>
+                        <th>Kommentar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="log : ${buchung.logs}">
+                        <td class="text-meta-inline"
+                            th:text="${#temporals.format(log.geaendertAm, 'dd.MM.yyyy, HH:mm')} + ' Uhr'"></td>
+                        <td>
+                            <span th:if="${log.alterStatus != null}"
+                                  th:class="'status-badge status-' + ${#strings.toLowerCase(log.alterStatus)}"
+                                  th:text="${log.alterStatus}">–</span>
+                            <span th:if="${log.alterStatus == null}" class="text-meta">–</span>
+                        </td>
+                        <td>
+                            <span th:class="'status-badge status-' + ${#strings.toLowerCase(log.neuerStatus)}"
+                                  th:text="${log.neuerStatus}"></span>
+                        </td>
+                        <td th:text="${log.kommentar != null ? log.kommentar : '–'}" class="text-meta"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
+
 </main>
 
 <footer class="footer">
-    <p>
-        <a th:href="@{/impressum}">Impressum</a> |
-        <a th:href="@{/datenschutz}">Datenschutz</a> |
+    <div class="footer-brand">Buchungssystem</div>
+    <div class="footer-links">
+        <a th:href="@{/impressum}">Impressum</a>
+        <a th:href="@{/datenschutz}">Datenschutz</a>
         <a th:href="@{/agb}">AGB</a>
-    </p>
+    </div>
+    <div class="footer-copy">&copy; <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2026</span> Buchungssystem. Alle Rechte vorbehalten.</div>
 </footer>
 <div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
+<script th:src="@{/js/confirm.js}" defer></script>
 </body>
 </html>

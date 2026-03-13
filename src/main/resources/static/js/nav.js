@@ -8,14 +8,20 @@
 
     function openNav() {
         sideNav.classList.add('open');
+        sideNav.setAttribute('aria-hidden', 'false');
         overlay.classList.add('active');
         document.body.style.overflow = 'hidden';
+        // Focus auf ersten Link setzen
+        var firstLink = sideNav.querySelector('a, button');
+        if (firstLink) firstLink.focus();
     }
 
     function closeNav() {
         sideNav.classList.remove('open');
+        sideNav.setAttribute('aria-hidden', 'true');
         overlay.classList.remove('active');
         document.body.style.overflow = '';
+        toggle.focus();
     }
 
     toggle.addEventListener('click', openNav);

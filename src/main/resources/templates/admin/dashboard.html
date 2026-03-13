@@ -7,9 +7,10 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<main class="container">
+<main class="container" id="main-content">
     <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
     <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
 
@@ -18,39 +19,75 @@
     <!-- Statistiken -->
     <div class="stats-grid">
         <div class="stat-card">
+            <span class="stat-icon" aria-hidden="true">📋</span>
             <div class="stat-number" th:text="${gesamtBuchungen}">0</div>
             <div class="stat-label">Buchungen gesamt</div>
         </div>
         <div class="stat-card stat-yellow">
+            <span class="stat-icon" aria-hidden="true">⏳</span>
             <div class="stat-number" th:text="${ausstehend}">0</div>
             <div class="stat-label">Ausstehend</div>
         </div>
         <div class="stat-card stat-green">
+            <span class="stat-icon" aria-hidden="true">✅</span>
             <div class="stat-number" th:text="${bestaetigt}">0</div>
             <div class="stat-label">Bestätigt</div>
         </div>
         <div class="stat-card stat-red">
+            <span class="stat-icon" aria-hidden="true">🚫</span>
             <div class="stat-number" th:text="${storniert}">0</div>
             <div class="stat-label">Storniert</div>
         </div>
         <div class="stat-card stat-blue">
+            <span class="stat-icon" aria-hidden="true">👤</span>
             <div class="stat-number" th:text="${aktiveMitarbeiter}">0</div>
             <div class="stat-label">Aktive Mitarbeiter</div>
         </div>
         <div class="stat-card stat-blue">
+            <span class="stat-icon" aria-hidden="true">👥</span>
             <div class="stat-number" th:text="${aktiveBenutzer}">0</div>
             <div class="stat-label">Aktive Benutzer</div>
         </div>
     </div>
 
-    <!-- Alle Buchungen -->
+    <!-- Charts -->
     <div class="card">
         <div class="section-header">
+            <h2>Übersicht <span class="text-muted" style="font-size:0.8rem;font-weight:400;">letzte 6 Monate</span></h2>
+        </div>
+        <div class="charts-grid">
+            <div>
+                <p class="chart-title">Buchungstrend</p>
+                <canvas id="chartMonat" height="220"></canvas>
+            </div>
+            <div>
+                <p class="chart-title">Status-Verteilung</p>
+                <canvas id="chartStatus" height="220"></canvas>
+            </div>
+        </div>
+        <div th:if="${!chartMaLabels.empty}" style="margin-top:1.5rem;">
+            <p class="chart-title">Top Mitarbeiter</p>
+            <canvas id="chartMitarbeiter" height="110"></canvas>
+        </div>
+    </div>
+
+    <!-- Alle Buchungen -->
+    <div class="card" id="buchungen-card">
+        <div class="section-header">
             <h2>Buchungen
-                <span th:if="${!alleBuchungen.empty}"
-                      style="font-size:0.85rem;font-weight:400;color:#888;margin-left:0.5rem;"
-                      th:text="'(' + ${alleBuchungen.size()} + ')'"></span>
+                <span th:if="${buchungenPage.totalElements > 0}"
+                      class="heading-count"
+                      th:text="'(' + ${buchungenPage.totalElements} + ')'"></span>
             </h2>
+            <div class="flex-gap-sm">
+                <span th:if="${!zeigeAlle}" class="text-muted" style="align-self:center;font-size:0.85rem;">
+                    Letzte 90 Tage
+                </span>
+                <a th:if="${!zeigeAlle}" th:href="@{/admin(alleZeiten=true,statusFilter=${statusFilter},suche=${suche})}"
+                   class="btn-secondary-dark">Alle anzeigen</a>
+                <a th:if="${zeigeAlle}" th:href="@{/admin(statusFilter=${statusFilter},suche=${suche})}"
+                   class="btn-secondary-dark">Letzte 90 Tage</a>
+            </div>
         </div>
 
         <!-- Filter-Leiste -->
@@ -71,7 +108,7 @@
             </div>
             <button type="submit" class="btn-primary-sm">Suchen</button>
             <a th:if="${!suche.empty}" th:href="@{/admin(statusFilter=${statusFilter})}"
-               class="filter-tab" style="color:#e74c3c;">✕ Suche löschen</a>
+               class="filter-tab link-danger">✕ Suche löschen</a>
         </form>
 
         <div class="table-scroll">
@@ -91,23 +128,24 @@
                 <tr th:each="b : ${alleBuchungen}">
                     <td th:text="${b.id}"></td>
                     <td>
-                        <div th:text="${b.benutzer.vorname} + ' ' + ${b.benutzer.nachname}"></div>
-                        <div style="font-size:0.78rem;color:#888;" th:text="${b.benutzer.email}"></div>
+                        <div th:text="${b.kundeVorname} + ' ' + ${b.kundeNachname}"></div>
+                        <div class="text-meta" th:text="${b.kundeEmail}"></div>
                     </td>
-                    <td th:text="${#temporals.format(b.datum, 'dd.MM.yyyy')} + ', ' + ${b.startUhrzeit}"></td>
-                    <td th:text="${b.dienstleistung.name}"></td>
-                    <td th:text="${b.mitarbeiter.vorname} + ' ' + ${b.mitarbeiter.nachname}"></td>
+                    <td th:text="${#temporals.format(b.datum, 'dd.MM.yyyy')}"></td>
+                    <td th:text="${b.dienstleistungName}"></td>
+                    <td th:text="${b.mitarbeiterVorname} + ' ' + ${b.mitarbeiterNachname}"></td>
                     <td>
-                        <span class="status-badge" th:classappend="'status-' + ${b.status.name().toLowerCase()}" th:text="${b.status.name() == 'AUSSTEHEND' ? 'Ausstehend' : (b.status.name() == 'BESTAETIGT' ? 'Bestätigt' : (b.status.name() == 'ABGESCHLOSSEN' ? 'Abgeschlossen' : 'Storniert'))}"></span>
+                        <span th:class="'status-badge status-' + ${b.anzeigeStatus}" th:text="${b.anzeigeStatusLabel}"></span>
                     </td>
                     <td>
                         <form th:action="@{/admin/buchungen/{id}/status(id=${b.id})}" method="post"
-                              style="display:flex; gap:0.4rem; align-items:center;">
-                            <select name="status" style="padding:0.25rem 0.4rem;border-radius:4px;border:1px solid #ddd;font-size:0.82rem;">
-                                <option value="AUSSTEHEND"   th:selected="${b.status.name() == 'AUSSTEHEND'}">Ausstehend</option>
-                                <option value="BESTAETIGT"   th:selected="${b.status.name() == 'BESTAETIGT'}">Bestätigt</option>
-                                <option value="ABGESCHLOSSEN" th:selected="${b.status.name() == 'ABGESCHLOSSEN'}">Abgeschlossen</option>
-                                <option value="STORNIERT"    th:selected="${b.status.name() == 'STORNIERT'}">Storniert</option>
+                              class="form-inline">
+                            <select name="status" class="select-sm">
+                                <option value="AUSSTEHEND"    th:selected="${b.statusName == 'AUSSTEHEND'}">Ausstehend</option>
+                                <option value="BESTAETIGT"    th:selected="${b.statusName == 'BESTAETIGT'}">Bestätigt</option>
+                                <option value="ABGESCHLOSSEN" th:selected="${b.statusName == 'ABGESCHLOSSEN'}">Abgeschlossen</option>
+                                <option value="STORNIERT"     th:selected="${b.statusName == 'STORNIERT'}">Storniert</option>
+                                <option value="AUSGEFALLEN"   th:selected="${b.statusName == 'AUSGEFALLEN'}">Ausgefallen</option>
                             </select>
                             <button type="submit" class="btn-primary-sm">Setzen</button>
                         </form>
@@ -119,6 +157,18 @@
         <p th:if="${alleBuchungen.empty}" class="text-muted" style="padding:1rem 0;">
             Keine Buchungen für die gewählten Filter.
         </p>
+
+        <!-- Paginierung -->
+        <nav th:if="${buchungenPage.totalPages > 1}" class="pagination" aria-label="Seitennavigation Buchungen">
+            <a th:if="${currentPage > 0}"
+               th:href="@{/admin(page=${currentPage - 1},statusFilter=${statusFilter},suche=${suche},alleZeiten=${zeigeAlle ? true : null})}"
+               class="btn-secondary-dark">&laquo; Zurück</a>
+            <span class="pagination-info"
+                  th:text="'Seite ' + ${currentPage + 1} + ' von ' + ${buchungenPage.totalPages}"></span>
+            <a th:if="${currentPage + 1 < buchungenPage.totalPages}"
+               th:href="@{/admin(page=${currentPage + 1},statusFilter=${statusFilter},suche=${suche},alleZeiten=${zeigeAlle ? true : null})}"
+               class="btn-secondary-dark">Weiter &raquo;</a>
+        </nav>
     </div>
 
     <!-- Mitarbeiter -->
@@ -144,10 +194,10 @@
                     <td th:text="${m.vorname} + ' ' + ${m.nachname}"></td>
                     <td th:text="${m.email}"></td>
                     <td th:text="${m.aktiv} ? 'Aktiv' : 'Inaktiv'"></td>
-                    <td th:text="${m.beschaeftigung != null ? (m.beschaeftigung.name() == 'VOLLZEIT' ? 'Vollzeit' : 'Teilzeit') : '–'}"></td>
+                    <td th:text="${m.beschaeftigung != null ? (m.beschaeftigung == 'VOLLZEIT' ? 'Vollzeit' : 'Teilzeit') : '–'}"></td>
                     <td>
-                        <span th:if="${m.benutzerAccount != null}" style="color:#27ae60;font-weight:600;">✓ Eingeloggt </span>
-                        <span th:if="${m.benutzerAccount == null}" style="color: #fa1a1a;">✗ Ausgeloggt</span>
+                        <span th:if="${m.hatBenutzerAccount}" class="text-success">✓ Eingeloggt</span>
+                        <span th:unless="${m.hatBenutzerAccount}" class="text-danger">✗ Ausgeloggt</span>
                     </td>
                     <td>
                         <a th:href="@{/admin/mitarbeiter/{id}/einstellungen(id=${m.id})}" class="btn-primary-sm">Bearbeiten</a>
@@ -182,7 +232,7 @@
                     <td th:text="${d.preis} + ' €'"></td>
                     <td th:text="${d.aktiv} ? 'Aktiv' : 'Inaktiv'"></td>
                     <td>
-                        <div style="display: flex; gap: 0.5rem;">
+                        <div class="flex-actions">
                             <a th:href="@{/admin/dienstleistungen/{id}/bearbeiten(id=${d.id})}"
                             class="btn-primary-sm">Bearbeiten</a>
                             <form th:if="${d.aktiv}"
@@ -219,7 +269,7 @@
                 <tr th:each="b : ${alleBenutzer}">
                     <td th:text="${b.vorname} + ' ' + ${b.nachname}"></td>
                     <td th:text="${b.email}"></td>
-                    <td th:text="${b.rolle.name}"></td>
+                    <td th:text="${b.rolleName}"></td>
                     <td th:text="${b.aktiv} ? 'Aktiv' : 'Inaktiv'"></td>
                     <td>
                         <form th:if="${b.aktiv}"
@@ -241,7 +291,146 @@
         <a th:href="@{/agb}">AGB</a>
     </p>
 </footer>
+<script th:src="@{/js/chart.min.js}"></script>
+<script th:inline="javascript">
+(function () {
+    const isDark     = document.documentElement.classList.contains('dark');
+    const gridColor  = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)';
+    const tickColor  = isDark ? '#aaa' : '#666';
+    const bgCard     = isDark ? '#1e1e1e' : '#fff';
+
+    Chart.defaults.color = tickColor;
+    Chart.defaults.borderColor = gridColor;
+
+    // -- Buchungstrend (Bar) --
+    const monatLabels = /*[[${chartMonatLabels}]]*/ [];
+    const monatDaten  = /*[[${chartMonatDaten}]]*/  [];
+    new Chart(document.getElementById('chartMonat'), {
+        type: 'bar',
+        data: {
+            labels: monatLabels,
+            datasets: [{
+                label: 'Buchungen',
+                data: monatDaten,
+                backgroundColor: 'rgba(52,152,219,0.75)',
+                borderColor: '#3498db',
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: gridColor } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // -- Status-Verteilung (Doughnut) --
+    const statusDaten = /*[[${chartStatusDaten}]]*/ [];
+    new Chart(document.getElementById('chartStatus'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Ausstehend', 'Bestätigt', 'Abgeschlossen', 'Storniert', 'Ausgefallen'],
+            datasets: [{
+                data: statusDaten,
+                backgroundColor: ['#f39c12','#3498db','#27ae60','#e74c3c','#95a5a6'],
+                borderWidth: 2,
+                borderColor: bgCard
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '65%',
+            plugins: { legend: { position: 'bottom', labels: { padding: 12, boxWidth: 12 } } }
+        }
+    });
+
+    // -- Top Mitarbeiter (Horizontal Bar) --
+    const maCanvas = document.getElementById('chartMitarbeiter');
+    if (maCanvas) {
+        const maLabels = /*[[${chartMaLabels}]]*/ [];
+        const maDaten  = /*[[${chartMaDaten}]]*/  [];
+        new Chart(maCanvas, {
+            type: 'bar',
+            data: {
+                labels: maLabels,
+                datasets: [{
+                    label: 'Buchungen',
+                    data: maDaten,
+                    backgroundColor: 'rgba(39,174,96,0.75)',
+                    borderColor: '#27ae60',
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: gridColor } },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+    }
+})();
+</script>
 <script th:src="@{/js/confirm.js}"></script>
+<script>
+(function () {
+    function registerBuchungenHandlers() {
+        const card = document.getElementById('buchungen-card');
+        if (!card) return;
+
+        // Alle Navigations-Links innerhalb der Buchungen-Karte abfangen
+        card.querySelectorAll('a.filter-tab, a.btn-secondary-dark, .pagination a').forEach(function (link) {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                loadBuchungen(link.getAttribute('href'));
+            });
+        });
+
+        // Suchformular abfangen
+        const form = card.querySelector('form.filter-bar');
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const url = form.action + '?' + new URLSearchParams(new FormData(form)).toString();
+                loadBuchungen(url);
+            });
+        }
+
+        // confirm.js für neue Formulare neu aktivieren
+        card.querySelectorAll('form[data-confirm]').forEach(function (f) {
+            f.addEventListener('submit', function (ev) {
+                if (!confirm(f.getAttribute('data-confirm'))) ev.preventDefault();
+            });
+        });
+    }
+
+    function loadBuchungen(url) {
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (r) { return r.text(); })
+            .then(function (html) {
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const neu = doc.getElementById('buchungen-card');
+                const alt = document.getElementById('buchungen-card');
+                if (neu && alt) {
+                    alt.replaceWith(neu);
+                    history.pushState(null, '', url);
+                    registerBuchungenHandlers();
+                }
+            })
+            .catch(function () { window.location.href = url; }); // Fallback bei Fehler
+    }
+
+    document.addEventListener('DOMContentLoaded', registerBuchungenHandlers);
+})();
+</script>
 <div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
 </body>
 </html>

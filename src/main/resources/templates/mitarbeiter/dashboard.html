@@ -7,15 +7,16 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<main class="container">
+<main class="container" id="main-content">
     <div th:if="${erfolg}" class="alert alert-success" th:text="${erfolg}"></div>
     <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
 
-    <h2>Guten Tag, <span th:text="${mitarbeiter.vorname}"></span>!</h2>
+    <h1>Guten Tag, <span th:text="${mitarbeiter.vorname}"></span>!</h1>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 1rem;">
+    <div class="ma-dashboard-grid">
 
         <!-- Zeiterfassung Status -->
         <div class="card">
@@ -28,14 +29,14 @@
             <div th:if="${offenerEintrag == null}" class="stempel-block ausgestempelt" style="margin-bottom: 0.8rem; padding: 0.8rem 1rem;">
                 <p class="stempel-status grau" style="margin: 0;">Nicht eingestempelt</p>
             </div>
-            <div style="display: flex; gap: 0.7rem;">
+            <div class="flex-gap-sm">
                 <form th:if="${offenerEintrag == null}"
                       th:action="@{/mitarbeiter/zeiterfassung/einstempeln}" method="post">
-                    <button type="submit" class="btn-primary" style="background: #27ae60;">Einstempeln</button>
+                    <button type="submit" class="btn-primary btn-green">Einstempeln</button>
                 </form>
                 <form th:if="${offenerEintrag != null}"
                       th:action="@{/mitarbeiter/zeiterfassung/ausstempeln}" method="post">
-                    <button type="submit" class="btn-primary" style="background: #e74c3c;"
+                    <button type="submit" class="btn-primary btn-red"
                             data-confirm="Wirklich ausstempeln?">Ausstempeln</button>
                 </form>
                 <a th:href="@{/mitarbeiter/zeiterfassung}" class="btn-secondary-dark">Alle Einträge</a>
@@ -45,7 +46,7 @@
         <!-- Heutige Buchungen -->
         <div class="card">
             <h3 style="margin-bottom: 0.8rem;">Heute</h3>
-            <p th:if="${heuteBuchungen.empty}" style="color: #999;">Keine Termine heute.</p>
+            <p th:if="${heuteBuchungen.empty}" class="text-muted">Keine Termine heute.</p>
             <div class="table-scroll">
             <table th:unless="${heuteBuchungen.empty}" class="table">
                 <thead>
@@ -53,18 +54,37 @@
                         <th>Zeit</th>
                         <th>Dienstleistung</th>
                         <th>Kunde</th>
+                        <th>Status</th>
+                        <th>Aktionen</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr th:each="b : ${heuteBuchungen}">
-                        <td th:text="${b.startUhrzeit}"></td>
-                        <td th:text="${b.dienstleistung.name}"></td>
-                        <td th:text="${b.benutzer.vorname} + ' ' + ${b.benutzer.nachname}"></td>
+                        <td th:text="${b.startUhrzeit} + ' – ' + ${b.endUhrzeit}"></td>
+                        <td th:text="${b.dienstleistungName}"></td>
+                        <td th:text="${b.kundeVorname} + ' ' + ${b.kundeNachname}"></td>
+                        <td><span th:class="'status-badge status-' + ${b.anzeigeStatus}" th:text="${b.anzeigeStatusLabel}"></span></td>
+                        <td>
+                            <div class="flex-actions">
+                                <form th:if="${b.aktionBestaetigenErlaubt}" th:action="@{/mitarbeiter/buchungen/{id}/status(id=${b.id})}" method="post">
+                                    <input type="hidden" name="status" value="BESTAETIGT">
+                                    <button type="submit" class="btn-primary-sm">Bestätigen</button>
+                                </form>
+                                <form th:if="${b.aktionAbschliessenErlaubt}" th:action="@{/mitarbeiter/buchungen/{id}/status(id=${b.id})}" method="post">
+                                    <input type="hidden" name="status" value="ABGESCHLOSSEN">
+                                    <button type="submit" class="btn-primary-sm btn-green">Abschließen</button>
+                                </form>
+                                <form th:if="${b.aktionStornierenErlaubt}" th:action="@{/mitarbeiter/buchungen/{id}/status(id=${b.id})}" method="post" data-confirm="Buchung wirklich stornieren?">
+                                    <input type="hidden" name="status" value="STORNIERT">
+                                    <button type="submit" class="btn-danger-sm">Stornieren</button>
+                                </form>
+                            </div>
+                        </td>
                     </tr>
                 </tbody>
             </table>
             </div>
-            <a th:href="@{/mitarbeiter/buchungen}" style="display: inline-block; margin-top: 0.8rem; color: #3498db;">Alle Buchungen →</a>
+            <a th:href="@{/mitarbeiter/buchungen}" class="link-primary" style="display:inline-block;margin-top:0.8rem;">Alle Buchungen →</a>
         </div>
 
     </div>
@@ -72,11 +92,11 @@
     <!-- Schnellzugriff -->
     <div class="card" style="margin-top: 1.2rem;">
         <h3 style="margin-bottom: 1rem;">Schnellzugriff</h3>
-        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <div class="flex-gap-md">
             <a th:href="@{/mitarbeiter/buchungen}" class="btn-primary">Meine Buchungen</a>
-            <a th:href="@{/mitarbeiter/zeiterfassung}" class="btn-primary" style="background: #8e44ad;">Zeiterfassung</a>
-            <a th:href="@{/mitarbeiter/verfuegbarkeit}" class="btn-primary" style="background: #27ae60;">Verfügbarkeiten</a>
-            <a th:href="@{/mitarbeiter/dienstleistungen}" class="btn-primary" style="background: #e67e22;">Dienstleistungen</a>
+            <a th:href="@{/mitarbeiter/zeiterfassung}" class="btn-primary btn-purple">Zeiterfassung</a>
+            <a th:href="@{/mitarbeiter/verfuegbarkeit}" class="btn-primary btn-green">Verfügbarkeiten</a>
+            <a th:href="@{/mitarbeiter/dienstleistungen}" class="btn-primary btn-orange">Dienstleistungen</a>
             <a th:href="@{/mitarbeiter/profil}" class="btn-secondary-dark">Mein Profil</a>
         </div>
     </div>

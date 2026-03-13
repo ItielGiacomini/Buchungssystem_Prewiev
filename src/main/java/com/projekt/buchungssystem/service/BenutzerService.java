@@ -2,7 +2,10 @@ package com.projekt.buchungssystem.service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,7 +23,10 @@ import com.projekt.buchungssystem.repository.PasswortResetRepository;
 import com.projekt.buchungssystem.repository.RolleRepository;
 
 @Service
+@Transactional(readOnly = true)
 public class BenutzerService {
+
+    private static final Logger log = LoggerFactory.getLogger(BenutzerService.class);
 
     private final BenutzerRepository benutzerRepository;
     private final RolleRepository rolleRepository;
@@ -29,6 +35,7 @@ public class BenutzerService {
     private final BuchungLogRepository buchungLogRepository;
     private final PasswortResetRepository passwortResetRepository;
     private final MitarbeiterRepository mitarbeiterRepository;
+    private final EmailService emailService;
 
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl;
@@ -39,7 +46,8 @@ public class BenutzerService {
                            BuchungRepository buchungRepository,
                            BuchungLogRepository buchungLogRepository,
                            PasswortResetRepository passwortResetRepository,
-                           MitarbeiterRepository mitarbeiterRepository) {
+                           MitarbeiterRepository mitarbeiterRepository,
+                           EmailService emailService) {
         this.benutzerRepository = benutzerRepository;
         this.rolleRepository = rolleRepository;
         this.passwordEncoder = passwordEncoder;
@@ -47,10 +55,15 @@ public class BenutzerService {
         this.buchungLogRepository = buchungLogRepository;
         this.passwortResetRepository = passwortResetRepository;
         this.mitarbeiterRepository = mitarbeiterRepository;
+        this.emailService = emailService;
     }
 
     public List<Benutzer> alleBenutzer() {
         return benutzerRepository.findAll();
+    }
+
+    public long countAktive() {
+        return benutzerRepository.countByAktivTrue();
     }
 
     public Optional<Benutzer> findById(Long id) {
@@ -61,9 +74,16 @@ public class BenutzerService {
         return benutzerRepository.findByEmail(email);
     }
 
+    @Transactional
     public Benutzer registrieren(String vorname, String nachname, String email, String passwort, String telefon) {
         if (benutzerRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("E-Mail bereits vergeben: " + email);
+            throw new IllegalArgumentException("Registrierung konnte nicht abgeschlossen werden.");
+        }
+        if (passwort == null || passwort.length() < 8) {
+            throw new IllegalArgumentException("Das Passwort muss mindestens 8 Zeichen haben.");
+        }
+        if (passwort.length() > 128) {
+            throw new IllegalArgumentException("Das Passwort darf maximal 128 Zeichen haben.");
         }
         Rolle kundeRolle = rolleRepository.findByName("KUNDE");
         if (kundeRolle == null) {
@@ -78,9 +98,12 @@ public class BenutzerService {
         benutzer.setRolle(kundeRolle);
         benutzer.setAktiv(true);
 
-        return benutzerRepository.save(benutzer);
+        Benutzer gespeichert = benutzerRepository.save(benutzer);
+        log.info("Registrierung: {}", email);
+        return gespeichert;
     }
 
+    @Transactional
     public void deaktivieren(Long id) {
         Benutzer benutzer = benutzerRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Benutzer nicht gefunden: " + id));
@@ -88,6 +111,7 @@ public class BenutzerService {
         benutzerRepository.save(benutzer);
     }
 
+    @Transactional
     public void passwortAendern(Long benutzerId, String altesPasswort, String neuesPasswort) {
         Benutzer benutzer = benutzerRepository.findById(benutzerId)
             .orElseThrow(() -> new IllegalArgumentException("Benutzer nicht gefunden"));
@@ -98,10 +122,14 @@ public class BenutzerService {
         if (neuesPasswort.length() < 8) {
             throw new IllegalArgumentException("Das neue Passwort muss mindestens 8 Zeichen haben.");
         }
+        if (neuesPasswort.length() > 128) {
+            throw new IllegalArgumentException("Das Passwort darf maximal 128 Zeichen haben.");
+        }
         benutzer.setPasswortHash(passwordEncoder.encode(neuesPasswort));
         benutzerRepository.save(benutzer);
     }
 
+    @Transactional
     public void profilAktualisieren(Long benutzerId, String vorname, String nachname, String telefon) {
         Benutzer benutzer = benutzerRepository.findById(benutzerId)
             .orElseThrow(() -> new IllegalArgumentException("Benutzer nicht gefunden"));
@@ -111,11 +139,16 @@ public class BenutzerService {
         benutzerRepository.save(benutzer);
     }
 
-    public void passwortResetAnfordern(String email, PasswortResetRepository passwortResetRepo, EmailService emailService) {
+    @Transactional
+    public void passwortResetAnfordern(String email) {
         Optional<Benutzer> benutzerOpt = benutzerRepository.findByEmail(email);
         if (benutzerOpt.isEmpty()) return; // Kein Fehler ausgeben aus Sicherheitsgründen
 
         Benutzer benutzer = benutzerOpt.get();
+
+        // Alte, noch nicht verwendete Token ungültig machen (verhindert Token-Flooding)
+        passwortResetRepository.deleteByBenutzerAndVerwendetFalse(benutzer);
+
         String token = java.util.UUID.randomUUID().toString();
 
         com.projekt.buchungssystem.model.PasswortReset reset = new com.projekt.buchungssystem.model.PasswortReset();
@@ -124,14 +157,22 @@ public class BenutzerService {
         reset.setErstelltAm(java.time.LocalDateTime.now());
         reset.setAblaufAm(java.time.LocalDateTime.now().plusHours(1));
         reset.setVerwendet(false);
-        passwortResetRepo.save(reset);
+        passwortResetRepository.save(reset);
 
         String resetLink = baseUrl + "/passwort-reset?token=" + token;
         emailService.passwortResetLink(email, resetLink);
     }
 
-    public boolean passwortZuruecksetzen(String token, String neuesPasswort, PasswortResetRepository passwortResetRepo) {
-        Optional<com.projekt.buchungssystem.model.PasswortReset> resetOpt = passwortResetRepo.findByToken(token);
+    @Transactional
+    public boolean passwortZuruecksetzen(String token, String neuesPasswort) {
+        if (neuesPasswort == null || neuesPasswort.length() < 8) {
+            throw new IllegalArgumentException("Das neue Passwort muss mindestens 8 Zeichen haben.");
+        }
+        if (neuesPasswort.length() > 128) {
+            throw new IllegalArgumentException("Das Passwort darf maximal 128 Zeichen haben.");
+        }
+
+        Optional<com.projekt.buchungssystem.model.PasswortReset> resetOpt = passwortResetRepository.findByToken(token);
         if (resetOpt.isEmpty()) return false;
 
         com.projekt.buchungssystem.model.PasswortReset reset = resetOpt.get();
@@ -142,10 +183,11 @@ public class BenutzerService {
         benutzerRepository.save(benutzer);
 
         reset.setVerwendet(true);
-        passwortResetRepo.save(reset);
+        passwortResetRepository.save(reset);
         return true;
     }
 
+    @Transactional
     public Benutzer mitarbeiterAccountErstellen(Integer mitarbeiterId, String email, String passwort) {
         Mitarbeiter mitarbeiter = mitarbeiterRepository.findById(mitarbeiterId)
             .orElseThrow(() -> new IllegalArgumentException("Mitarbeiter nicht gefunden"));
@@ -207,9 +249,10 @@ public class BenutzerService {
         // 1. Alle Buchungen des Nutzers laden
         List<Buchung> buchungen = buchungRepository.findByBenutzerId(benutzerId);
 
-        // 2. BuchungLog-Einträge für diese Buchungen löschen
-        for (Buchung buchung : buchungen) {
-            buchungLogRepository.deleteByBuchungId(buchung.getId());
+        // 2. BuchungLog-Einträge für diese Buchungen löschen (Batch-Delete statt N+1)
+        if (!buchungen.isEmpty()) {
+            List<Long> buchungIds = buchungen.stream().map(Buchung::getId).collect(Collectors.toList());
+            buchungLogRepository.deleteByBuchungIdIn(buchungIds);
         }
 
         // 3. Buchungen löschen
@@ -219,6 +262,7 @@ public class BenutzerService {
         passwortResetRepository.deleteByBenutzerEmail(benutzer.getEmail());
 
         // 5. Benutzer löschen
+        log.info("DSGVO-Löschung: userId={}", benutzerId);
         benutzerRepository.delete(benutzer);
     }
 }

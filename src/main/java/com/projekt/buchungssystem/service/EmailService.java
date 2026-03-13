@@ -7,6 +7,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
 
 import com.projekt.buchungssystem.model.Buchung;
 
@@ -22,16 +23,20 @@ public class EmailService {
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl;
 
+    @Value("${app.mail.absender:noreply@buchungssystem.de}")
+    private String absender;
+
     public EmailService(JavaMailSender mailSender) {
         this.mailSender = mailSender;
     }
 
+    @Async
     public void buchungsbestaetigung(Buchung buchung) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            helper.setFrom("noreply@buchungssystem.de");
+            helper.setFrom(absender);
             helper.setTo(buchung.getBenutzer().getEmail());
             helper.setSubject("Buchungsbestätigung – " + buchung.getDienstleistung().getName());
 
@@ -39,9 +44,9 @@ public class EmailService {
                 + "<h2>Ihre Buchung wurde erfolgreich erstellt!</h2>"
                 + "<table style='border-collapse:collapse;'>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Dienstleistung:</td>"
-                + "<td style='padding:8px;'>" + buchung.getDienstleistung().getName() + "</td></tr>"
+                + "<td style='padding:8px;'>" + HtmlUtils.htmlEscape(buchung.getDienstleistung().getName()) + "</td></tr>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Mitarbeiter:</td>"
-                + "<td style='padding:8px;'>" + buchung.getMitarbeiter().getVorname() + " " + buchung.getMitarbeiter().getNachname() + "</td></tr>"
+                + "<td style='padding:8px;'>" + HtmlUtils.htmlEscape(buchung.getMitarbeiter().getVorname()) + " " + HtmlUtils.htmlEscape(buchung.getMitarbeiter().getNachname()) + "</td></tr>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Datum:</td>"
                 + "<td style='padding:8px;'>" + buchung.getDatum() + "</td></tr>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Uhrzeit:</td>"
@@ -65,16 +70,16 @@ public class EmailService {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setFrom("noreply@buchungssystem.de");
+            helper.setFrom(absender);
             helper.setTo(buchung.getBenutzer().getEmail());
             helper.setSubject("Buchung bestätigt – " + buchung.getDienstleistung().getName());
             String inhalt = "<html><body>"
                 + "<h2>Ihre Buchung wurde bestätigt!</h2>"
                 + "<table style='border-collapse:collapse;'>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Dienstleistung:</td>"
-                + "<td style='padding:8px;'>" + buchung.getDienstleistung().getName() + "</td></tr>"
+                + "<td style='padding:8px;'>" + HtmlUtils.htmlEscape(buchung.getDienstleistung().getName()) + "</td></tr>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Mitarbeiter:</td>"
-                + "<td style='padding:8px;'>" + buchung.getMitarbeiter().getVorname() + " " + buchung.getMitarbeiter().getNachname() + "</td></tr>"
+                + "<td style='padding:8px;'>" + HtmlUtils.htmlEscape(buchung.getMitarbeiter().getVorname()) + " " + HtmlUtils.htmlEscape(buchung.getMitarbeiter().getNachname()) + "</td></tr>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Datum:</td>"
                 + "<td style='padding:8px;'>" + buchung.getDatum() + "</td></tr>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Uhrzeit:</td>"
@@ -95,13 +100,13 @@ public class EmailService {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            helper.setFrom("noreply@buchungssystem.de");
+            helper.setFrom(absender);
             helper.setTo(buchung.getBenutzer().getEmail());
             helper.setSubject("Buchung storniert – " + buchung.getDienstleistung().getName());
 
             String inhalt = "<html><body>"
                 + "<h2>Ihre Buchung wurde storniert.</h2>"
-                + "<p>Dienstleistung: <strong>" + buchung.getDienstleistung().getName() + "</strong></p>"
+                + "<p>Dienstleistung: <strong>" + HtmlUtils.htmlEscape(buchung.getDienstleistung().getName()) + "</strong></p>"
                 + "<p>Datum: <strong>" + buchung.getDatum() + " um " + buchung.getStartUhrzeit() + "</strong></p>"
                 + "<p>Bei Fragen stehen wir Ihnen gerne zur Verfügung.</p>"
                 + "</body></html>";
@@ -114,12 +119,13 @@ public class EmailService {
         }
     }
 
+    @Async
     public void passwortResetLink(String email, String resetLink) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            helper.setFrom("noreply@buchungssystem.de");
+            helper.setFrom(absender);
             helper.setTo(email);
             helper.setSubject("Passwort zurücksetzen – Buchungssystem");
 
@@ -145,7 +151,7 @@ public class EmailService {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            helper.setFrom("noreply@buchungssystem.de");
+            helper.setFrom(absender);
             helper.setTo(buchung.getMitarbeiter().getEmail());
             helper.setSubject("Neuer Termin – " + buchung.getDienstleistung().getName());
 
@@ -153,9 +159,9 @@ public class EmailService {
                 + "<h2>Sie haben einen neuen Termin!</h2>"
                 + "<table style='border-collapse:collapse;'>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Kunde:</td>"
-                + "<td style='padding:8px;'>" + buchung.getBenutzer().getVorname() + " " + buchung.getBenutzer().getNachname() + "</td></tr>"
+                + "<td style='padding:8px;'>" + HtmlUtils.htmlEscape(buchung.getBenutzer().getVorname()) + " " + HtmlUtils.htmlEscape(buchung.getBenutzer().getNachname()) + "</td></tr>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Dienstleistung:</td>"
-                + "<td style='padding:8px;'>" + buchung.getDienstleistung().getName() + "</td></tr>"
+                + "<td style='padding:8px;'>" + HtmlUtils.htmlEscape(buchung.getDienstleistung().getName()) + "</td></tr>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Datum:</td>"
                 + "<td style='padding:8px;'>" + buchung.getDatum() + "</td></tr>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Uhrzeit:</td>"
@@ -178,7 +184,7 @@ public class EmailService {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            helper.setFrom("noreply@buchungssystem.de");
+            helper.setFrom(absender);
             helper.setTo(adminEmail);
             helper.setSubject("Neue Buchung – " + buchung.getDienstleistung().getName());
 
@@ -186,13 +192,13 @@ public class EmailService {
                 + "<h2>Neue Buchung eingegangen!</h2>"
                 + "<table style='border-collapse:collapse;'>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Kunde:</td>"
-                + "<td style='padding:8px;'>" + buchung.getBenutzer().getVorname() + " " + buchung.getBenutzer().getNachname() + "</td></tr>"
+                + "<td style='padding:8px;'>" + HtmlUtils.htmlEscape(buchung.getBenutzer().getVorname()) + " " + HtmlUtils.htmlEscape(buchung.getBenutzer().getNachname()) + "</td></tr>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>E-Mail:</td>"
-                + "<td style='padding:8px;'>" + buchung.getBenutzer().getEmail() + "</td></tr>"
+                + "<td style='padding:8px;'>" + HtmlUtils.htmlEscape(buchung.getBenutzer().getEmail()) + "</td></tr>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Dienstleistung:</td>"
-                + "<td style='padding:8px;'>" + buchung.getDienstleistung().getName() + "</td></tr>"
+                + "<td style='padding:8px;'>" + HtmlUtils.htmlEscape(buchung.getDienstleistung().getName()) + "</td></tr>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Mitarbeiter:</td>"
-                + "<td style='padding:8px;'>" + buchung.getMitarbeiter().getVorname() + " " + buchung.getMitarbeiter().getNachname() + "</td></tr>"
+                + "<td style='padding:8px;'>" + HtmlUtils.htmlEscape(buchung.getMitarbeiter().getVorname()) + " " + HtmlUtils.htmlEscape(buchung.getMitarbeiter().getNachname()) + "</td></tr>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Datum:</td>"
                 + "<td style='padding:8px;'>" + buchung.getDatum() + "</td></tr>"
                 + "<tr><td style='padding:8px;font-weight:bold;'>Uhrzeit:</td>"

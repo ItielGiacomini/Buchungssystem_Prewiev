@@ -6,7 +6,7 @@
 
     <!-- Top Bar -->
     <header class="top-bar">
-        <a th:href="@{/}" class="nav-brand">📅 Buchungssystem</a>
+        <a th:href="@{/}" class="nav-brand"><span aria-hidden="true">📅</span> Buchungssystem</a>
         <button class="nav-toggle" id="navToggle" aria-label="Menü öffnen">
             <span class="bar"></span>
             <span class="bar"></span>
@@ -18,10 +18,20 @@
     <div class="nav-overlay" id="navOverlay"></div>
 
     <!-- Side Navigation Panel -->
-    <nav class="side-nav" id="sideNav" aria-label="Hauptmenü">
+    <nav class="side-nav" id="sideNav" aria-label="Hauptmenü" aria-hidden="true">
         <div class="side-nav-header">
             <button class="nav-close" id="navClose" aria-label="Menü schließen">&#x2715;</button>
         </div>
+
+        <!-- Login-Status oben -->
+        <div class="nav-user-status" sec:authorize="isAuthenticated()">
+            <span class="nav-user-dot" aria-hidden="true"></span>
+            <div class="nav-user-info">
+                <span class="nav-user-label">Eingeloggt</span>
+                <span class="nav-user-name" th:text="${navUserName}">Benutzer</span>
+            </div>
+        </div>
+
         <ul class="side-nav-links">
 
             <li><a th:href="@{/}">
@@ -29,19 +39,19 @@
                 Startseite
             </a></li>
 
-            <li sec:authorize="isAuthenticated()"><a th:href="@{/dashboard}">
+            <li sec:authorize="isAuthenticated()"><a th:href="@{/kunden/dashboard}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                 Dashboard
             </a></li>
 
-            <li sec:authorize="isAuthenticated()"><a th:href="@{/buchungen/neu}">
+            <li sec:authorize="isAuthenticated()"><a th:href="@{/kunden/buchungen/neu}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
                 Neuer Termin
             </a></li>
 
             <li class="nav-divider" sec:authorize="isAuthenticated()"></li>
 
-            <li sec:authorize="isAuthenticated()"><a th:href="@{/profil}">
+            <li sec:authorize="isAuthenticated()"><a th:href="@{/kunden/profil}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 Mein Profil
             </a></li>

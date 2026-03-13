@@ -9,6 +9,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 
 import com.projekt.buchungssystem.service.CustomUserDetailsService;
@@ -20,11 +21,14 @@ public class SecurityConfig {
 
     private final CustomUserDetailsService userDetailsService;
     private final CustomAuthSuccessHandler customAuthSuccessHandler;
+    private final RateLimitService rateLimitService;
 
     public SecurityConfig(CustomUserDetailsService userDetailsService,
-                          CustomAuthSuccessHandler customAuthSuccessHandler) {
+                          CustomAuthSuccessHandler customAuthSuccessHandler,
+                          RateLimitService rateLimitService) {
         this.userDetailsService = userDetailsService;
         this.customAuthSuccessHandler = customAuthSuccessHandler;
+        this.rateLimitService = rateLimitService;
     }
 
     @Bean
@@ -33,9 +37,11 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/login", "/registrieren", "/impressum", "/datenschutz",
                         "/agb", "/error", "/error/**", "/passwort-vergessen", "/passwort-reset",
-                        "/css/**", "/js/**", "/images/**").permitAll()
+                        "/css/**", "/js/**", "/images/**",
+                        "/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/mitarbeiter/**").hasAnyRole("MITARBEITER", "ADMIN")
+                .requestMatchers("/kunden/**").authenticated()
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
@@ -62,7 +68,7 @@ public class SecurityConfig {
                 .contentSecurityPolicy(csp -> csp
                     .policyDirectives(
                         "default-src 'self'; " +
-                        "script-src 'self' https://unpkg.com 'unsafe-inline'; " +
+                        "script-src 'self' 'unsafe-inline'; " +
                         "style-src 'self' 'unsafe-inline'; " +
                         "img-src 'self' data:; " +
                         "font-src 'self'; " +
@@ -72,6 +78,9 @@ public class SecurityConfig {
                 )
             )
             .userDetailsService(userDetailsService);
+
+        http.addFilterBefore(new LoginRateLimitFilter(rateLimitService),
+                UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

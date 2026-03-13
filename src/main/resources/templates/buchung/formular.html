@@ -9,13 +9,14 @@
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
 </head>
 <body>
+<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
 <script th:inline="javascript">
     window.MD_MAP = /*[[${mitarbeiterDienstleistungenJson}]]*/ '{}';
 </script>
 
-<main class="container">
+<main class="container" id="main-content">
     <div th:if="${fehler}" class="alert alert-error" th:text="${fehler}"></div>
     <h2 class="buchung-titel">Neuen Termin buchen</h2>
 
@@ -25,8 +26,8 @@
         <!-- Zeile 1: Dienstleistung (volle Breite) -->
         <section class="buchung-section buchung-col buchung-col-dl" id="section-dienstleistung">
             <h3>Dienstleistung</h3>
-            <div class="dl-grid">
-                <div class="dl-card"
+            <div class="dl-grid" role="radiogroup" aria-label="Dienstleistung wählen">
+                <div class="dl-card" tabindex="0" role="radio" aria-checked="false"
                      th:each="dl : ${dienstleistungen}"
                      th:attr="data-id=${dl.id}, data-name=${dl.name}, data-dauer=${dl.dauerMinuten}, data-preis=${dl.preis}">
                     <div class="dl-icon">🔧</div>
@@ -43,8 +44,8 @@
         <section class="buchung-section buchung-col buchung-col-ma" id="section-mitarbeiter">
             <h3>Mitarbeiter</h3>
             <p class="buchung-hint">Mehrere auswählen erhöht die Verfügbarkeit.</p>
-            <div class="ma-grid">
-                <div class="ma-card"
+            <div class="ma-grid" role="group" aria-label="Mitarbeiter wählen">
+                <div class="ma-card" tabindex="0" role="checkbox" aria-checked="false"
                      th:each="m : ${mitarbeiter}"
                      th:attr="data-id=${m.id}, data-vorname=${m.vorname}, data-nachname=${m.nachname}">
                     <div class="ma-avatar"
@@ -101,7 +102,7 @@
 </main>
 
 <!-- Zeitslot-Popup -->
-<div class="zeitslot-popup" id="zeitslotPopup" style="display:none" role="dialog" aria-modal="true">
+<div class="zeitslot-popup" id="zeitslotPopup" style="display:none" role="dialog" aria-modal="true" aria-labelledby="zeitslotDatumLabel">
     <div class="zeitslot-popup-inner">
         <div class="zeitslot-popup-header">
             <span id="zeitslotDatumLabel"></span>
@@ -116,9 +117,9 @@
 </div>
 
 <!-- Buchungs-Modal -->
-<div class="buchung-modal-overlay" id="buchungModal" style="display:none" role="dialog" aria-modal="true">
+<div class="buchung-modal-overlay" id="buchungModal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="buchungModalTitle">
     <div class="buchung-modal">
-        <h3>Buchung bestätigen</h3>
+        <h3 id="buchungModalTitle">Buchung bestätigen</h3>
         <table class="table">
             <thead>
                 <tr>
@@ -143,7 +144,7 @@
         <a th:href="@{/agb}">AGB</a>
     </p>
 </footer>
-<script th:src="@{/js/buchung.js}"></script>
+<script th:src="@{/js/buchung.js}" defer></script>
 <div th:replace="~{fragments/cookie-banner :: cookieBanner}"></div>
 </body>
 </html>
